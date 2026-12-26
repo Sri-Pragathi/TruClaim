@@ -1,0 +1,465 @@
+import { useCallback, useEffect, useState } from "react";
+import {
+  AssignedRiskChart,
+  InvestigationProgressChart
+} from "../components/investigator/InvestigatorCharts";
+import { PageTransition, RevealCard } from "../components/motion";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Modal,
+  PageHeader,
+  SectionHeader,
+  Skeleton
+} from "../components/ui";
+import { useAuth } from "../context/AuthContext";
+import {
+  InvestigatorLayout,
+  type InvestigatorModuleId
+} from "../layouts/InvestigatorLayout";
+import { ApiError } from "../services/api";
+import { fetchInvestigatorDashboard } from "../services/investigatorService";
+import type {
+  AssignedQueueItem,
+  InvestigatorDashboardResponse
+} from "../types/investigator";
+
+function riskBadgeVariant(category: AssignedQueueItem["risk_category"]) {
+  switch (category) {
+    case "Low":
+      return "success" as const;
+    case "Medium":
+      return "warning" as const;
+    case "High":
+      return "high" as const;
+    case "Critical":
+      return "danger" as const;
+    default:
+      return "neutral" as const;
+  }
+}
+
+function priorityBadgeVariant(priority: AssignedQueueItem["priority"]) {
+  switch (priority) {
+    case "critical":
+      return "danger" as const;
+    case "high":
+      return "high" as const;
+    case "medium":
+      return "warning" as const;
+    default:
+      return "neutral" as const;
+  }
+}
+
+export function InvestigatorDashboardPage() {
+  const { token, user } = useAuth();
+  const [activeModule, setActiveModule] =
+    useState<InvestigatorModuleId>("overview");
+  const [dashboard, setDashboard] =
+    useState<InvestigatorDashboardResponse | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [selectedCase, setSelectedCase] = useState<AssignedQueueItem | null>(
+    null
+  );
+
+  const loadDashboard = useCallback(async () => {
+    if (!token) return;
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    try {
+      const data = await fetchInvestigatorDashboard(token);
+      setDashboard(data);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof ApiError
+          ? err.message
+          : "Unable to load Investigator Command Centre."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    void loadDashboard();
+  }, [loadDashboard]);
+
+  const kpis = dashboard?.kpis;
+
+  const kpiCards = [
+    {
+      label: "Total Assigned Claims",
+      value: kpis ? String(kpis.total_assigned_claims) : "0",
+      badge: "Assigned Queue",
+      variant: "blue" as const
+    },
+    {
+      label: "Pending Investigations",
+      value: kpis ? String(kpis.pending_investigations) : "0",
+      badge: "Awaiting Triage",
+      variant: "warning" as const
+    },
+    {
+      label: "Active Investigations",
+      value: kpis ? String(kpis.active_investigations) : "0",
+      badge: "In Progress",
+      variant: "gold" as const
+    },
+    {
+      label: "High-Risk Assigned",
+      value: kpis ? String(kpis.high_risk_assigned_claims) : "0",
+      badge: "High Priority",
+      variant: "high" as const
+    },
+    {
+      label: "Critical-Risk Assigned",
+      value: kpis ? String(kpis.critical_risk_assigned_claims) : "0",
+      badge: "Urgent Review",
+      variant: "danger" as const
+    },
+    {
+      label: "Completed Investigations",
+      value: kpis ? String(kpis.completed_investigations) : "0",
+      badge: "Closed Cases",
+      variant: "success" as const
+    }
+  ];
+
+  const renderQueueTable = () => (
+    <Card className="space-y-4">
+      <SectionHeader
+        title="Assigned Investigation Queue"
+        description="Hospitalization claims assigned to you, ordered by investigation priority."
+      />
+      {!dashboard || dashboard.assigned_queue.length === 0 ? (
+        <EmptyState
+          title="No Assigned Claims Yet"
+          description="Claims assigned to your investigator account will appear here once ingested and routed."
+        />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-line-subtle text-xs uppercase text-ink-muted">
+              <tr>
+                <th className="py-2.5 pr-4">Claim #</th>
+                <th className="py-2.5 pr-4">Diagnosis</th>
+                <th className="py-2.5 pr-4">LOS</th>
+                <th className="py-2.5 pr-4">Billed</th>
+                <th className="py-2.5 pr-4">Priority</th>
+                <th className="py-2.5 pr-4">Risk</th>
+                <th className="py-2.5 pr-4">Status</th>
+                <th className="py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line-subtle">
+              {dashboard.assigned_queue.map((item) => (
+                <tr key={item.investigation_id}>
+                  <td className="py-3 pr-4 font-semibold text-navy-900">
+                    {item.claim_number}
+                  </td>
+                  <td className="py-3 pr-4 text-ink-secondary">
+                    {item.primary_diagnosis_code}
+                  </td>
+                  <td className="py-3 pr-4 text-ink-secondary">
+                    {item.length_of_stay_days}d
+                  </td>
+                  <td className="py-3 pr-4 font-medium text-navy-900">
+                    ${Number(item.total_billed_amount).toLocaleString("en-US", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
+                  </td>
+                  <td className="py-3 pr-4">
+                    <Badge variant={priorityBadgeVariant(item.priority)}>
+                      {item.priority}
+                    </Badge>
+                  </td>
+                  <td className="py-3 pr-4">
+                    <Badge variant={riskBadgeVariant(item.risk_category)}>
+                      {item.risk_category ?? "Unassessed"}
+                    </Badge>
+                  </td>
+                  <td className="py-3 pr-4 text-xs font-medium text-ink-secondary">
+                    {item.investigation_status}
+                  </td>
+                  <td className="py-3 text-right">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setSelectedCase(item)}
+                    >
+                      Quick Inspect
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+
+  const renderOverview = () => (
+    <div className="space-y-6">
+      {isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <Card key={idx}>
+              <Skeleton variant="text" className="w-1/2" />
+              <Skeleton variant="rect" className="mt-3 h-8 w-24" />
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {kpiCards.map((item, idx) => (
+            <RevealCard key={item.label} delay={idx * 0.03}>
+              <Card className="flex flex-col justify-between gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+                    {item.label}
+                  </p>
+                  <Badge variant={item.variant}>{item.badge}</Badge>
+                </div>
+                <p className="font-heading text-2xl sm:text-3xl font-bold text-navy-900">
+                  {item.value}
+                </p>
+              </Card>
+            </RevealCard>
+          ))}
+        </div>
+      )}
+
+      {renderQueueTable()}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <InvestigationProgressChart
+          data={dashboard?.investigation_progress ?? []}
+        />
+        <AssignedRiskChart data={dashboard?.risk_breakdown ?? []} />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card className="space-y-4">
+          <SectionHeader
+            title="Recent Investigation Activity"
+            description="Latest updates across your assigned investigations."
+          />
+          {!dashboard || dashboard.recent_activity.length === 0 ? (
+            <EmptyState
+              title="No Recent Investigation Activity"
+              description="Notes, evidence additions, and status updates on your assigned cases will appear here."
+            />
+          ) : (
+            <ul className="divide-y divide-line-subtle">
+              {dashboard.recent_activity.map((act) => (
+                <li key={act.id} className="py-3 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-navy-900">
+                      {act.activity_type}
+                    </p>
+                    <p className="text-xs text-ink-secondary">{act.description}</p>
+                  </div>
+                  <Badge variant="neutral">Case #{act.investigation_id}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card className="space-y-4">
+          <SectionHeader
+            title="Notifications"
+            description="Case assignments and priority alerts."
+          />
+          {!dashboard || dashboard.notifications.length === 0 ? (
+            <EmptyState
+              title="No Unread Notifications"
+              description="New claim assignments and escalation responses will appear here."
+            />
+          ) : (
+            <ul className="divide-y divide-line-subtle">
+              {dashboard.notifications.map((notif) => (
+                <li key={notif.id} className="py-3 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-navy-900">{notif.title}</p>
+                    <Badge variant={notif.is_read ? "neutral" : "gold"}>
+                      {notif.is_read ? "Read" : "New"}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-ink-secondary">{notif.message}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+
+  const renderSubModule = () => {
+    switch (activeModule) {
+      case "overview":
+        return renderOverview();
+      case "assigned-claims":
+      case "investigations":
+        return renderQueueTable();
+      case "evidence-review":
+        return (
+          <Card>
+            <EmptyState
+              title="Evidence Review Workspace"
+              description="Structured evidence verification and cross-checking will be enabled in Phases 13 and 15."
+            />
+          </Card>
+        );
+      case "documents":
+        return (
+          <Card>
+            <EmptyState
+              title="Document Intelligence"
+              description="OCR extraction and side-by-side hospitalization document viewing will arrive in Phase 13."
+            />
+          </Card>
+        );
+      case "network-explorer":
+        return (
+          <Card>
+            <EmptyState
+              title="Fraud Network Explorer"
+              description="Interactive Cytoscape.js patient-provider-claim graph analysis will arrive in Phase 14."
+            />
+          </Card>
+        );
+      case "ai-copilot":
+        return (
+          <Card>
+            <EmptyState
+              title="AI Investigation Copilot"
+              description="Authorized claim summaries and verified-fact vs. hypothesis assistance will arrive in Phase 17."
+            />
+          </Card>
+        );
+      case "my-reports":
+        return (
+          <Card>
+            <EmptyState
+              title="My Investigation Reports"
+              description="Investigation report drafting and export will arrive in Phase 17."
+            />
+          </Card>
+        );
+      case "profile-settings":
+        return (
+          <Card className="space-y-3">
+            <SectionHeader
+              title="Investigator Profile"
+              description="Authenticated session details."
+            />
+            <div className="text-sm space-y-1">
+              <p>
+                <span className="font-medium text-navy-900">Name:</span>{" "}
+                {user?.full_name}
+              </p>
+              <p>
+                <span className="font-medium text-navy-900">Email:</span>{" "}
+                {user?.email}
+              </p>
+              <p>
+                <span className="font-medium text-navy-900">Role:</span>{" "}
+                {user?.role}
+              </p>
+            </div>
+          </Card>
+        );
+    }
+  };
+
+  return (
+    <InvestigatorLayout
+      activeModule={activeModule}
+      onSelectModule={setActiveModule}
+    >
+      <PageTransition className="space-y-6">
+        <PageHeader
+          eyebrow="Unified Investigator Command Centre"
+          title={`Welcome, ${user?.full_name ?? "Investigator"}`}
+          subtitle="Review your assigned hospitalization claims, track investigation progress, and monitor risk priorities."
+          actions={
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => void loadDashboard()}
+              loading={isLoading}
+            >
+              Refresh Queue
+            </Button>
+          }
+        />
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="rounded-xl border border-status-danger-border bg-status-danger-bg p-4 flex flex-wrap items-center justify-between gap-3"
+          >
+            <p className="text-sm font-medium text-status-danger">
+              {errorMessage}
+            </p>
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={() => void loadDashboard()}
+            >
+              Retry
+            </Button>
+          </div>
+        )}
+
+        {renderSubModule()}
+
+        <Modal
+          isOpen={selectedCase !== null}
+          onClose={() => setSelectedCase(null)}
+          title={
+            selectedCase
+              ? `Claim ${selectedCase.claim_number}`
+              : "Claim Summary"
+          }
+          description="Assignment summary (full Claim Investigation Workspace arrives in Phase 15)."
+          footer={
+            <Button variant="primary" onClick={() => setSelectedCase(null)}>
+              Close
+            </Button>
+          }
+        >
+          {selectedCase && (
+            <div className="space-y-2 text-sm">
+              <p>
+                <span className="font-medium text-navy-900">Primary Diagnosis:</span>{" "}
+                {selectedCase.primary_diagnosis_code}
+              </p>
+              <p>
+                <span className="font-medium text-navy-900">Length of Stay:</span>{" "}
+                {selectedCase.length_of_stay_days} days
+              </p>
+              <p>
+                <span className="font-medium text-navy-900">Total Billed:</span> $
+                {selectedCase.total_billed_amount}
+              </p>
+              <p>
+                <span className="font-medium text-navy-900">Investigation Status:</span>{" "}
+                {selectedCase.investigation_status}
+              </p>
+            </div>
+          )}
+        </Modal>
+      </PageTransition>
+    </InvestigatorLayout>
+  );
+}

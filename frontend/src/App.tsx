@@ -6,8 +6,8 @@ import { AccessDeniedPage } from "./pages/AccessDeniedPage";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { DesignSystemPage } from "./pages/DesignSystemPage";
 import { FoundationPage } from "./pages/FoundationPage";
+import { InvestigatorDashboardPage } from "./pages/InvestigatorDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
-import { ProtectedAreaPlaceholderPage } from "./pages/ProtectedAreaPlaceholderPage";
 import { RegisterPage } from "./pages/RegisterPage";
 
 export function App() {
@@ -43,9 +43,7 @@ export function App() {
             path="/investigator"
             element={
               <InvestigatorRoute>
-                <BaseLayout>
-                  <ProtectedAreaPlaceholderPage area="investigator" />
-                </BaseLayout>
+                <InvestigatorDashboardPage />
               </InvestigatorRoute>
             }
           />
