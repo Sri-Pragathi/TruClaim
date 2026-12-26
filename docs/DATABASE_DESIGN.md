@@ -1,58 +1,48 @@
-# TruClaim — Database Design (Preliminary)
+# TruClaim — Database Design
 
-## 1. Design Principles
+## 1. Architecture Overview
 
-- **ORM-First Portability:** All tables, relationships, constraints, and migrations are defined via SQLAlchemy (with Alembic for schema migrations starting in Phase 5) to ensure compatibility between SQLite (development) and PostgreSQL (production).
-- **Immutability for Evidence & Audits:** Audit logs, original uploaded document metadata/hashes, and historical model/risk assessments are append-only or versioned—never silently overwritten.
-- **Hospitalization Claim Focus:** Schema models inpatient-specific attributes (admission/discharge timestamps, length of stay, diagnosis/procedure codes, itemized billing lines).
+TruClaim uses a normalized, modular SQLAlchemy schema (`backend/app/models/`) managed via Alembic/Flask-Migrate (`backend/migrations/`). The schema is tailored exclusively to **hospitalization insurance claims**, with strict separation between verified evidence, audit trails, and AI-generated hypotheses.
 
----
-
-## 2. Core Entities & Relationships
-
-```mermaid
-erDiagram
-    USERS ||--o{ INVESTIGATIONS : "assigned_to"
-    USERS ||--o{ AUDIT_LOGS : "performs"
-    PATIENTS ||--o{ CLAIMS : "subject_of"
-    PROVIDERS ||--o{ CLAIMS : "submits"
-    CLAIMS ||--o{ CLAIM_ITEMS : "contains"
-    CLAIMS ||--o{ RISK_ASSESSMENTS : "evaluated_by"
-    RISK_ASSESSMENTS ||--o{ DETECTION_SIGNALS : "composed_of"
-    CLAIMS ||--o{ DOCUMENTS : "supported_by"
-    DOCUMENTS ||--o{ DOCUMENT_EXTRACTIONS : "produces"
-    CLAIMS ||--o{ INVESTIGATIONS : "triggers"
-    INVESTIGATIONS ||--o{ INVESTIGATION_NOTES : "records"
-    INVESTIGATIONS ||--o{ INVESTIGATION_REPORTS : "generates"
-    ML_MODELS ||--o{ RISK_ASSESSMENTS : "scores"
-```
+- **Development Database:** SQLite (`data/truclaim_dev.db`) with `PRAGMA foreign_keys=ON` enforced on every connection.
+- **Production Target:** PostgreSQL (Phase 20), enabled by using strictly portable SQLAlchemy column types (`Integer`, `String`, `Text`, `Boolean`, `Date`, `DateTime(timezone=True)`, `Numeric`).
+- **Monetary Precision:** All currency amounts (`coverage_limit`, `deductible_amount`, `total_billed_amount`, `approved_amount`, `unit_price`, `total_price`) use `Numeric(12, 2)`—never floating-point.
 
 ---
 
-## 3. Preliminary Entity Definitions
+## 2. Domain Modules & Tables (25 Tables)
 
-| Entity | Purpose & Key Attributes (Preliminary) |
+| Domain | Tables |
 | --- | --- |
-| `users` | System accounts (`id`, `email`, `full_name`, `password_hash`, `role` [`admin` \| `investigator`], `is_active`, `created_at`, `last_login_at`). |
-| `patients` | Synthetic/de-identified beneficiary records (`id`, `external_patient_ref`, `age_band`, `gender`, `region`, `shared_contact_hash`). No real PII. |
-| `providers` | Hospital/facility and attending provider entities (`id`, `provider_code`, `name`, `facility_type`, `region`, `specialty`, `risk_tier`). |
-| `claims` | Hospitalization insurance claims (`id`, `claim_number`, `patient_id`, `provider_id`, `admission_date`, `discharge_date`, `length_of_stay`, `primary_diagnosis_code`, `procedure_codes`, `total_billed_amount`, `approved_amount`, `status`, `created_at`). |
-| `claim_items` | Itemized hospitalization charges (`id`, `claim_id`, `item_code`, `category`, `description`, `quantity`, `unit_price`, `total_price`). |
-| `risk_assessments` | Per-claim aggregated risk snapshot (`id`, `claim_id`, `overall_score`, `risk_category` [`Low` \| `Medium` \| `High` \| `Critical`], `model_confidence`, `ml_model_id`, `explanation_summary`, `assessed_at`). |
-| `detection_signals` | Individual engine outputs (`id`, `risk_assessment_id`, `engine_type` [`rule` \| `ml` \| `anomaly` \| `graph`], `signal_code`, `signal_name`, `score`, `confidence`, `severity`, `explanation`, `evidence_ref_json`). |
-| `documents` | Uploaded claim documents (`id`, `claim_id`, `uploaded_by`, `document_type`, `original_filename`, `storage_path`, `mime_type`, `file_size_bytes`, `sha256_hash`, `uploaded_at`). |
-| `document_extractions` | OCR & structured extraction results (`id`, `document_id`, `ocr_engine`, `raw_text`, `structured_json`, `ocr_confidence`, `discrepancies_json`, `verification_status`, `verified_by`, `verified_at`). |
-| `investigations` | Claim investigation cases (`id`, `claim_id`, `assigned_investigator_id`, `status`, `priority`, `escalated_to_admin`, `opened_at`, `closed_at`). |
-| `investigation_notes` | Chronological investigator notes & evidence links (`id`, `investigation_id`, `author_id`, `note_type`, `content`, `evidence_refs_json`, `created_at`). |
-| `investigation_reports` | Generated investigation summaries (`id`, `investigation_id`, `generated_by`, `report_format`, `summary_content`, `ai_assisted`, `created_at`). |
-| `ml_models` | Model registry (`id`, `model_name`, `version`, `algorithm`, `metrics_json`, `is_active`, `trained_at`). |
-| `audit_logs` | Immutable security & operational trail (`id`, `actor_id`, `actor_role`, `action`, `resource_type`, `resource_id`, `details_json`, `ip_address`, `created_at`). |
-| `system_configs` | Admin-managed thresholds & rules config (`id`, `config_key`, `config_value_json`, `updated_by`, `updated_at`). |
+| **Identity & Security** | `users`, `revoked_tokens`, `audit_logs`, `system_probes` |
+| **Healthcare Entities** | `patients`, `hospitals`, `healthcare_providers`, `insurance_policies` |
+| **Hospitalization Claims** | `claims`, `claim_items`, `claim_provider_links`, `claim_status_history` |
+| **Document Intelligence** | `claim_documents`, `document_extractions` |
+| **Investigation Management** | `investigations`, `investigation_assignments`, `evidence_records`, `investigation_findings`, `investigation_notes`, `investigation_activities` |
+| **AI & Risk Intelligence** | `ml_models`, `risk_assessments`, `detection_signals`, `graph_relationship_refs`, `ai_hypotheses` |
+| **Communication** | `notifications` |
+
+For full entity relationships and column-level definitions, see:
+- [Entity Relationship Design](./ENTITY_RELATIONSHIP_DESIGN.md)
+- [Data Dictionary](./DATA_DICTIONARY.md)
 
 ---
 
-## 4. SQLite to PostgreSQL Migration Notes
+## 3. Indexing, Constraints & Integrity Strategy
 
-- Avoid SQLite-specific types or syntax; use SQLAlchemy portable types (`String`, `Integer`, `Numeric`, `DateTime(timezone=True)`, `JSON` / `Text` abstraction).
-- Use `Numeric(12, 2)` for currency amounts rather than floating-point types to prevent rounding drift.
-- Full schema normalization, indexing strategy, and Alembic migration scripts will be implemented in **Phase 5**, with PostgreSQL cutover and verification in **Phase 20**.
+- **Foreign Keys & Cascades:**
+  - `RESTRICT` on core clinical/financial references (`patients -> claims`, `hospitals -> claims`, `healthcare_providers -> claim_provider_links`, `users -> investigation_assignments`) to prevent orphaned or silently deleted audit-critical records.
+  - `CASCADE` on claim-owned children (`claim_items`, `claim_provider_links`, `claim_status_history`, `claim_documents`, `risk_assessments`, `investigations`) and investigation-owned children.
+  - `SET NULL` on optional actor/reviewer references (`changed_by_id`, `verified_by_id`, `actor_id`) so historical logs survive user deactivation or cleanup.
+- **Check Constraints:** Enforce non-negative monetary values, `length_of_stay_days >= 0`, `quantity > 0`, `file_size_bytes > 0`, `ocr_confidence` in `[0, 1]`, `overall_score` in `[0, 100]`, `model_confidence` in `[0, 1]`, and validated sets for `status`, `risk_category` (`Low`, `Medium`, `High`, `Critical`), `engine_type` (`rule`, `ml`, `anomaly`, `graph`), and `entry_type` (`hypothesis`, `recommendation`).
+- **Unique Constraints & Indexes:** Unique business keys (`users.email`, `patients.external_patient_ref`, `hospitals.hospital_code`, `healthcare_providers.provider_code`, `insurance_policies.policy_number`, `claims.claim_number`, `investigations.claim_id`), composite uniqueness on `(claim_id, provider_id, provider_role)` and `(model_name, version)`, and indexes on all foreign keys and high-frequency filters (`status`, `risk_category`, `engine_type`, `sha256_hash`, `is_read`).
+
+---
+
+## 4. Data Privacy & PostgreSQL Migration Considerations
+
+- **Zero Real PII:** `patients` stores de-identified synthetic references (`external_patient_ref`, `age_band`, `gender`, `region`, `shared_contact_hash`) and exposes `to_safe_dict()` for serializers.
+- **Evidence vs. AI Separation:** Verified evidence (`evidence_records`) and AI-generated hypotheses/recommendations (`ai_hypotheses`) live in separate tables with explicit `requires_verification` flags.
+- **PostgreSQL Cutover (Phase 20):**
+  - Alembic migrations (`8a452f11b0ad` → `197d046efd43` → `ce3e4f99d998` → `53707bf94093`) use standard SQLAlchemy types compatible with PostgreSQL `NUMERIC`, `TIMESTAMPTZ`, `BOOLEAN`, and `VARCHAR`/`TEXT`.
+  - Downgrading `53707bf94093` drops the Phase 5 domain tables while preserving `users`, `revoked_tokens`, `audit_logs`, and `system_probes` (irreversible for data inside dropped Phase 5 tables if run on a populated DB).

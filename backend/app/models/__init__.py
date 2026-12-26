@@ -1,8 +1,81 @@
 """SQLAlchemy models package."""
 
+from app.models.ai_intelligence import (
+    AIHypothesis,
+    DetectionSignal,
+    GraphRelationshipRef,
+    MLModelRegistry,
+    RiskAssessment,
+)
 from app.models.audit_log import AuditLog
+from app.models.base import (
+    AI_HYPOTHESIS_TYPES,
+    CLAIM_STATUSES,
+    DOCUMENT_PROCESSING_STATUSES,
+    INVESTIGATION_PRIORITIES,
+    INVESTIGATION_STATUSES,
+    RISK_CATEGORIES,
+    SIGNAL_ENGINE_TYPES,
+)
+from app.models.claim import (
+    ClaimItem,
+    ClaimProviderLink,
+    ClaimStatusHistory,
+    HospitalizationClaim,
+)
+from app.models.document import ClaimDocument, DocumentExtraction
+from app.models.healthcare import (
+    HealthcareProvider,
+    Hospital,
+    InsurancePolicy,
+    Patient,
+)
+from app.models.investigation import (
+    EvidenceRecord,
+    Investigation,
+    InvestigationActivity,
+    InvestigationAssignment,
+    InvestigationFinding,
+    InvestigationNote,
+)
+from app.models.notification import Notification
 from app.models.revoked_token import RevokedToken
 from app.models.system_probe import SystemProbe
 from app.models.user import VALID_ROLES, User
 
-__all__ = ["AuditLog", "RevokedToken", "SystemProbe", "User", "VALID_ROLES"]
+__all__ = [
+    "AIHypothesis",
+    "AI_HYPOTHESIS_TYPES",
+    "AuditLog",
+    "CLAIM_STATUSES",
+    "ClaimDocument",
+    "ClaimItem",
+    "ClaimProviderLink",
+    "ClaimStatusHistory",
+    "DOCUMENT_PROCESSING_STATUSES",
+    "DetectionSignal",
+    "DocumentExtraction",
+    "EvidenceRecord",
+    "GraphRelationshipRef",
+    "HealthcareProvider",
+    "Hospital",
+    "HospitalizationClaim",
+    "INVESTIGATION_PRIORITIES",
+    "INVESTIGATION_STATUSES",
+    "InsurancePolicy",
+    "Investigation",
+    "InvestigationActivity",
+    "InvestigationAssignment",
+    "InvestigationFinding",
+    "InvestigationNote",
+    "MLModelRegistry",
+    "Notification",
+    "Patient",
+    "RISK_CATEGORIES",
+    "RevokedToken",
+    "RiskAssessment",
+    "SIGNAL_ENGINE_TYPES",
+    "SystemProbe",
+    "User",
+    "VALID_ROLES",
+]
