@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
+from app.auth.permissions import get_permissions_for_role
 from app.extensions import db
 
 VALID_ROLES = ("admin", "investigator")
@@ -35,6 +36,7 @@ class User(db.Model):
             "email": self.email,
             "full_name": self.full_name,
             "role": self.role,
+            "permissions": get_permissions_for_role(self.role),
             "is_active": self.is_active,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "last_login_at": (

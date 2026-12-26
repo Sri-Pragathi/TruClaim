@@ -10,7 +10,7 @@ interface BaseLayoutProps {
 
 export function BaseLayout({ children }: BaseLayoutProps) {
   const location = useLocation();
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, user, hasRole, logout } = useAuth();
 
   return (
     <div className="min-h-screen bg-surface-canvas text-ink-primary flex flex-col">
@@ -41,6 +41,33 @@ export function BaseLayout({ children }: BaseLayoutProps) {
             >
               Design System
             </Link>
+
+            {isAuthenticated && hasRole(["admin"]) && (
+              <Link
+                to="/admin"
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                  location.pathname === "/admin"
+                    ? "bg-navy-900 text-ink-inverse"
+                    : "text-ink-secondary hover:bg-surface-muted hover:text-navy-900"
+                }`}
+              >
+                Admin Area
+              </Link>
+            )}
+
+            {isAuthenticated && hasRole(["investigator"]) && (
+              <Link
+                to="/investigator"
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                  location.pathname === "/investigator"
+                    ? "bg-navy-900 text-ink-inverse"
+                    : "text-ink-secondary hover:bg-surface-muted hover:text-navy-900"
+                }`}
+              >
+                Investigator Area
+              </Link>
+            )}
+
             {isAuthenticated && user ? (
               <div className="flex items-center gap-2 pl-2">
                 <Badge variant="gold">{user.full_name}</Badge>

@@ -3,9 +3,16 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode
 } from "react";
+import {
+  getUserPermissions,
+  hasAllPermissions,
+  hasPermission as checkPermission,
+  hasRole as checkRole
+} from "../auth/permissions";
 import { ApiError } from "../services/api";
 import {
   fetchCurrentUser,
@@ -13,16 +20,26 @@ import {
   logoutUser,
   registerUser
 } from "../services/authService";
-import type { AuthUser, LoginPayload, RegisterPayload } from "../types/auth";
+import type {
+  AuthUser,
+  LoginPayload,
+  RegisterPayload,
+  UserRole
+} from "../types/auth";
 
 const SESSION_TOKEN_KEY = "truclaim_session_token";
 
 interface AuthContextValue {
   user: AuthUser | null;
+  role: UserRole | null;
+  permissions: string[];
   token: string | null;
   isAuthenticated: boolean;
   isInitializing: boolean;
   sessionNotice: string | null;
+  hasRole: (allowedRoles: readonly UserRole[]) => boolean;
+  hasPermission: (permission: string) => boolean;
+  hasAllPermissions: (requiredPermissions: readonly string[]) => boolean;
   login: (payload: LoginPayload) => Promise<AuthUser>;
   register: (payload: RegisterPayload) => Promise<AuthUser>;
   logout: () => Promise<void>;
@@ -83,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [token, clearSession]);
+  }, [token, user, clearSession]);
 
   const login = useCallback(async (payload: LoginPayload): Promise<AuthUser> => {
     setSessionNotice(null);
@@ -122,14 +139,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionNotice(null);
   }, []);
 
+  const permissions = useMemo(() => getUserPermissions(user), [user]);
+
+  const hasRoleFn = useCallback(
+    (allowedRoles: readonly UserRole[]) => checkRole(user, allowedRoles),
+    [user]
+  );
+
+  const hasPermissionFn = useCallback(
+    (permission: string) => checkPermission(user, permission),
+    [user]
+  );
+
+  const hasAllPermissionsFn = useCallback(
+    (requiredPermissions: readonly string[]) =>
+      hasAllPermissions(user, requiredPermissions),
+    [user]
+  );
+
   return (
     <AuthContext.Provider
       value={{
         user,
+        role: user?.role ?? null,
+        permissions,
         token,
         isAuthenticated: Boolean(user && token),
         isInitializing,
         sessionNotice,
+        hasRole: hasRoleFn,
+        hasPermission: hasPermissionFn,
+        hasAllPermissions: hasAllPermissionsFn,
         login,
         register,
         logout,

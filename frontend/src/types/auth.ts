@@ -5,6 +5,7 @@ export interface AuthUser {
   email: string;
   full_name: string;
   role: UserRole;
+  permissions?: string[];
   is_active: boolean;
   created_at: string | null;
   last_login_at: string | null;
