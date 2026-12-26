@@ -3,6 +3,7 @@ import { AdminRoute, InvestigatorRoute } from "./components/auth/ProtectedRoute"
 import { AuthProvider } from "./context/AuthContext";
 import { BaseLayout } from "./layouts/BaseLayout";
 import { AccessDeniedPage } from "./pages/AccessDeniedPage";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { DesignSystemPage } from "./pages/DesignSystemPage";
 import { FoundationPage } from "./pages/FoundationPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -34,9 +35,7 @@ export function App() {
             path="/admin"
             element={
               <AdminRoute>
-                <BaseLayout>
-                  <ProtectedAreaPlaceholderPage area="admin" />
-                </BaseLayout>
+                <AdminDashboardPage />
               </AdminRoute>
             }
           />
