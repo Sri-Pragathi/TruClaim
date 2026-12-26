@@ -9,27 +9,53 @@ export function getApiBaseUrl(): string {
 
 export class ApiError extends Error {
   readonly statusCode: number;
+  readonly errorCode?: string;
 
-  constructor(message: string, statusCode: number) {
+  constructor(message: string, statusCode: number, errorCode?: string) {
     super(message);
     this.name = "ApiError";
     this.statusCode = statusCode;
+    this.errorCode = errorCode;
   }
 }
 
-async function requestJson<T>(path: string): Promise<T> {
+export interface RequestOptions {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  token?: string | null;
+}
+
+export async function requestJson<T>(
+  path: string,
+  options: RequestOptions = {}
+): Promise<T> {
   const url = `${getApiBaseUrl().replace(/\/+$/, "")}${path}`;
+  const headers: Record<string, string> = {
+    Accept: "application/json"
+  };
+
+  if (options.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+  if (options.token) {
+    headers["Authorization"] = `Bearer ${options.token}`;
+  }
+
   const response = await fetch(url, {
-    headers: {
-      Accept: "application/json"
-    }
+    method: options.method ?? "GET",
+    headers,
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined
   });
 
-  const data = (await response.json()) as T & { message?: string };
+  const data = (await response.json()) as T & {
+    message?: string;
+    error?: string;
+  };
   if (!response.ok) {
     throw new ApiError(
       data.message ?? `Request failed with status ${response.status}`,
-      response.status
+      response.status,
+      data.error
     );
   }
   return data;

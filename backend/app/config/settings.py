@@ -51,6 +51,18 @@ def _resolve_database_uri(raw_uri: str | None, fallback_filename: str) -> str:
     return uri
 
 
+def _parse_positive_int(raw_val: str | None, default: int, name: str) -> int:
+    if not raw_val or not raw_val.strip():
+        return default
+    try:
+        parsed = int(raw_val.strip())
+    except ValueError as exc:
+        raise ConfigurationError(f"{name} must be an integer.") from exc
+    if parsed <= 0:
+        raise ConfigurationError(f"{name} must be a positive integer.")
+    return parsed
+
+
 class BaseConfig:
     """Base configuration shared across environments."""
 
@@ -71,6 +83,16 @@ class DevelopmentConfig(BaseConfig):
         self.SECRET_KEY = os.getenv("SECRET_KEY", "truclaim-local-dev-only-key")
         if not self.SECRET_KEY or not self.SECRET_KEY.strip():
             raise ConfigurationError("SECRET_KEY cannot be empty.")
+        self.JWT_SECRET_KEY = os.getenv(
+            "JWT_SECRET_KEY", "truclaim-local-dev-jwt-only-key"
+        )
+        if not self.JWT_SECRET_KEY or not self.JWT_SECRET_KEY.strip():
+            raise ConfigurationError("JWT_SECRET_KEY cannot be empty.")
+        self.JWT_ACCESS_TOKEN_EXPIRES_MINUTES = _parse_positive_int(
+            os.getenv("JWT_ACCESS_TOKEN_EXPIRES_MINUTES"),
+            60,
+            "JWT_ACCESS_TOKEN_EXPIRES_MINUTES",
+        )
         self.SQLALCHEMY_DATABASE_URI = _resolve_database_uri(
             os.getenv("DATABASE_URL"), "truclaim_dev.db"
         )
@@ -86,6 +108,8 @@ class TestingConfig(BaseConfig):
 
     def __init__(self) -> None:
         self.SECRET_KEY = "truclaim-test-suite-key"
+        self.JWT_SECRET_KEY = "truclaim-test-suite-jwt-key"
+        self.JWT_ACCESS_TOKEN_EXPIRES_MINUTES = 60
         self.SQLALCHEMY_DATABASE_URI = os.getenv(
             "TEST_DATABASE_URL", "sqlite:///:memory:"
         )
@@ -104,12 +128,23 @@ class ProductionConfig(BaseConfig):
             raise ConfigurationError(
                 "A strong SECRET_KEY environment variable is required in production."
             )
+        jwt_secret = os.getenv("JWT_SECRET_KEY", "").strip()
+        if not jwt_secret or jwt_secret == "replace-with-local-dev-jwt-secret-key":
+            raise ConfigurationError(
+                "A strong JWT_SECRET_KEY environment variable is required in production."
+            )
         db_url = os.getenv("DATABASE_URL", "").strip()
         if not db_url:
             raise ConfigurationError(
                 "DATABASE_URL environment variable is required in production."
             )
         self.SECRET_KEY = secret
+        self.JWT_SECRET_KEY = jwt_secret
+        self.JWT_ACCESS_TOKEN_EXPIRES_MINUTES = _parse_positive_int(
+            os.getenv("JWT_ACCESS_TOKEN_EXPIRES_MINUTES"),
+            60,
+            "JWT_ACCESS_TOKEN_EXPIRES_MINUTES",
+        )
         self.SQLALCHEMY_DATABASE_URI = db_url
         self.CORS_ORIGINS = _parse_cors_origins(os.getenv("CORS_ORIGINS"))
 

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { TruClaimBrand } from "../components/brand";
-import { Badge } from "../components/ui";
+import { Badge, Button } from "../components/ui";
+import { useAuth } from "../context/AuthContext";
 
 interface BaseLayoutProps {
   children: ReactNode;
@@ -9,6 +10,7 @@ interface BaseLayoutProps {
 
 export function BaseLayout({ children }: BaseLayoutProps) {
   const location = useLocation();
+  const { isAuthenticated, user, logout } = useAuth();
 
   return (
     <div className="min-h-screen bg-surface-canvas text-ink-primary flex flex-col">
@@ -18,7 +20,7 @@ export function BaseLayout({ children }: BaseLayoutProps) {
             <TruClaimBrand size="sm" surface="light" />
             <Badge variant="neutral">Phase 1 Foundation</Badge>
           </div>
-          <nav aria-label="Primary navigation" className="flex items-center gap-2">
+          <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-2">
             <Link
               to="/"
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -39,6 +41,33 @@ export function BaseLayout({ children }: BaseLayoutProps) {
             >
               Design System
             </Link>
+            {isAuthenticated && user ? (
+              <div className="flex items-center gap-2 pl-2">
+                <Badge variant="gold">{user.full_name}</Badge>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => void logout()}
+                >
+                  Sign Out
+                </Button>
+              </div>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="rounded-lg px-3 py-1.5 text-xs font-medium text-navy-900 hover:bg-surface-muted transition-colors"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/register"
+                  className="rounded-lg bg-gold-500 px-3 py-1.5 text-xs font-semibold text-navy-950 hover:bg-gold-400 transition-colors"
+                >
+                  Register
+                </Link>
+              </>
+            )}
           </nav>
         </div>
       </header>
