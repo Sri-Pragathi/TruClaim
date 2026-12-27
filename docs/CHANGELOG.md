@@ -4,6 +4,13 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 14 — AI Investigation Copilot
+- Implemented claim-scoped evidence retrieval, PII privacy gating, prompt-injection defense, and citation validation (`backend/app/services/copilot_grounding.py`, `copilot_service.py`, `copilot_schemas.py`).
+- Extended `GeminiProvider` with `generate_copilot_response` enforcing `Verified Facts`, `AI-Generated Hypotheses`, and `Recommendations` separation.
+- Added `CopilotConversation` and `CopilotMessage` models (`c924e9c04f0d`), `/api/v1/claims/<id>/copilot/*` endpoints, and audit logging.
+- Implemented approved Floating AI Copilot — Option B (`FloatingCopilotAssistant.tsx`) inside `ClaimDetailsPage` with clickable section citations, suggested questions, conversation history, and structured summary generation.
+- Added [AI_COPILOT_ARCHITECTURE.md](./AI_COPILOT_ARCHITECTURE.md), [AI_COPILOT_SECURITY.md](./AI_COPILOT_SECURITY.md), [AI_EVIDENCE_GROUNDING.md](./AI_EVIDENCE_GROUNDING.md), and [AI_COPILOT_API.md](./AI_COPILOT_API.md).
+
 ### Phase 13 — Document Intelligence (OCR + Gemini AI Extraction)
 - Evaluated OCR engines on Windows Python 3.12 and implemented local multi-page PDF/image OCR using `PyMuPDF` (`pymupdf==2.3`) and `RapidOCR` (`rapidocr-onnxruntime==1.4.4`, PaddleOCR ONNX).
 - Implemented configurable PII redaction and external-AI privacy gate (`backend/app/engines/documents/privacy.py`) plus `GeminiProvider` adapter (`backend/app/services/ai/gemini_provider.py`, `google-genai==3.12.0`).

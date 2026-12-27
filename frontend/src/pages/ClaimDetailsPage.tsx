@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Permission } from "../auth/permissions";
 import { ClaimFormModal } from "../components/claims/ClaimFormModal";
+import { FloatingCopilotAssistant } from "../components/copilot/FloatingCopilotAssistant";
 import { DocumentIntelligencePanel } from "../components/documents/DocumentIntelligencePanel";
 import { PageTransition } from "../components/motion";
 import {
@@ -506,7 +507,9 @@ export function ClaimDetailsPage() {
       </div>
 
       {/* 10. Available Documents & Document Intelligence */}
-      <DocumentIntelligencePanel claimId={claim.id} />
+      <div id="document-intelligence">
+        <DocumentIntelligencePanel claimId={claim.id} />
+      </div>
 
       {evalError && (
         <div
@@ -716,6 +719,7 @@ export function ClaimDetailsPage() {
           Priority: <strong>{assignPriority}</strong>. This action will notify the investigator and record an audit event.
         </p>
       </Modal>
+      <FloatingCopilotAssistant claimId={claim.id} claimNumber={claim.claim_number} />
     </PageTransition>
   );
 }

@@ -23,6 +23,7 @@ from app.models.claim import (
     ClaimStatusHistory,
     HospitalizationClaim,
 )
+from app.models.copilot import CopilotConversation, CopilotMessage
 from app.models.document import (
     ClaimDocument,
     DocumentExtraction,
@@ -59,6 +60,8 @@ __all__ = [
     "ClaimItem",
     "ClaimProviderLink",
     "ClaimStatusHistory",
+    "CopilotConversation",
+    "CopilotMessage",
     "DOCUMENT_PROCESSING_STATUSES",
     "DetectionSignal",
     "DocumentExtraction",
