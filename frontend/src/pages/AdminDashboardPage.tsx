@@ -7,6 +7,7 @@ import {
   RiskDistributionChart
 } from "../components/admin/AdminCharts";
 import { UnifiedIntelligenceSection } from "../components/analytics/UnifiedIntelligenceSection";
+import { SystemAdminPanel } from "../components/admin/SystemAdminPanel";
 import { PageTransition, RevealCard } from "../components/motion";
 import {
   Badge,
@@ -361,14 +362,7 @@ export function AdminDashboardPage() {
         );
       }
       case "settings":
-        return (
-          <Card>
-            <EmptyState
-              title="System Configuration"
-              description="Risk thresholds and rule weights will become configurable in Phase 12."
-            />
-          </Card>
-        );
+        return <SystemAdminPanel />;
     }
   };
 

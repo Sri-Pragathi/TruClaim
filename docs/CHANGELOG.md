@@ -4,6 +4,12 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 18 — System Administration, Configuration & Audit Intelligence
+- Added `SystemSetting`, `RuleConfiguration`, and `RuleConfigurationHistory` models plus `ml_models.lifecycle_status` (`b29e2ee787d7`).
+- Implemented `system_admin_service.py` and Admin-only `/api/v1/admin/*` endpoints for honest subsystem health checks, versioned rule threshold updates & rollback, ML model SHA-256 verification & lifecycle controls, non-secret operational settings, and append-only Audit Intelligence search + CSV export.
+- Integrated `SystemAdminPanel` into `AdminDashboardPage` (`Settings` module) with confirmation dialogs.
+- Added [SYSTEM_ADMINISTRATION.md](./SYSTEM_ADMINISTRATION.md).
+
 ### Phase 17 — Advanced Reporting & Export Centre
 - Added `ReportTemplate` and `GeneratedReport` models (`dccebe81a0a3`) with 7-day file retention under gitignored `data/reports/`.
 - Implemented `reporting_exporters.py` (`PyMuPDF` PDF with confidentiality labels & page numbers, UTF-8 BOM CSV, `openpyxl` multi-sheet XLSX with auto-filter, and CSV/Excel formula-injection protection) and `reporting_service.py` covering all 10 report categories.

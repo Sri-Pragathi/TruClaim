@@ -28,6 +28,9 @@ class MLModelRegistry(db.Model):
     algorithm = db.Column(db.String(64), nullable=False)
     metrics_json = db.Column(db.Text, nullable=True)
     is_active = db.Column(db.Boolean, nullable=False, default=False)
+    lifecycle_status = db.Column(
+        db.String(24), nullable=False, default="inactive", server_default="inactive"
+    )
     trained_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)
 
     assessments = db.relationship("RiskAssessment", back_populates="ml_model")

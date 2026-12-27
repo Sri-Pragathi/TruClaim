@@ -17,6 +17,7 @@ from app.api.investigations import investigations_bp
 from app.api.investigator_dashboard import investigator_dashboard_bp
 from app.api.notifications import notifications_bp
 from app.api.reporting import reporting_bp
+from app.api.system_admin import system_admin_bp
 
 api_v1_bp = Blueprint("api_v1", __name__, url_prefix="/api/v1")
 api_v1_bp.register_blueprint(health_bp)
@@ -35,3 +36,4 @@ api_v1_bp.register_blueprint(investigations_bp)
 api_v1_bp.register_blueprint(notifications_bp)
 api_v1_bp.register_blueprint(analytics_bp)
 api_v1_bp.register_blueprint(reporting_bp)
+api_v1_bp.register_blueprint(system_admin_bp)

@@ -1,5 +1,10 @@
 """SQLAlchemy models package."""
 
+from app.models.admin_config import (
+    RuleConfiguration,
+    RuleConfigurationHistory,
+    SystemSetting,
+)
 from app.models.ai_intelligence import (
     AIHypothesis,
     DetectionSignal,
@@ -99,8 +104,11 @@ __all__ = [
     "ReportTemplate",
     "RevokedToken",
     "RiskAssessment",
+    "RuleConfiguration",
+    "RuleConfigurationHistory",
     "SIGNAL_ENGINE_TYPES",
     "SystemProbe",
+    "SystemSetting",
     "User",
     "VALID_ROLES",
 ]

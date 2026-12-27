@@ -97,3 +97,10 @@ Base URL prefix: `/api/v1`
 - `GET /api/v1/reports/history/<report_id>/download` — Authorized file download with `report.downloaded` audit logging.
 - `GET/POST /api/v1/reports/templates` — List and save reusable report templates.
 - `POST /api/v1/reports/templates/<template_id>/duplicate`, `/run`, and `DELETE .../templates/<template_id>` — Duplicate, re-run, or delete saved templates.
+
+## Phase 18 System Administration & Audit Intelligence Endpoints (Admin-Only)
+- `GET /api/v1/admin/system-health` — Live subsystem health checks (`Healthy`, `Degraded`, `Unavailable`, `Not Configured`).
+- `GET /api/v1/admin/rules`, `PATCH /api/v1/admin/rules/<rule_id>`, `GET .../history`, `POST .../rollback` — Rule configuration management with immutable version history and rollback.
+- `GET /api/v1/admin/ml-models`, `POST /api/v1/admin/ml-models/<model_id>/lifecycle` — ML model inventory, SHA-256 integrity verification, activation, deactivation, and retirement.
+- `GET/PUT /api/v1/admin/settings` — Non-secret operational configuration store.
+- `GET /api/v1/admin/audit-intelligence` and `/export` — Paginated audit search/filtering and formula-safe CSV export.
