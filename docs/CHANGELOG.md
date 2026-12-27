@@ -4,6 +4,11 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 16 — Advanced Analytics & Fraud Intelligence Dashboard
+- Implemented SQL-aggregated unified analytics (`backend/app/services/fraud_analytics_service.py`, `backend/app/api/analytics.py`) with date-range presets (`7d`, `30d`, `90d`, `12m`, `custom`, `all`), period-over-period comparisons, deduplicated claim risk counts, provider billing concentration, and assignment-scoped investigator analytics.
+- Enhanced `AdminDashboardPage` with `UnifiedIntelligenceSection` (Recharts engine breakdown, provider table, drill-down links) and `InvestigatorDashboardPage` with `InvestigatorPersonalAnalyticsSection`.
+- Added [ADVANCED_ANALYTICS_ARCHITECTURE.md](./ADVANCED_ANALYTICS_ARCHITECTURE.md), [ANALYTICS_METRIC_DEFINITIONS.md](./ANALYTICS_METRIC_DEFINITIONS.md), [PROVIDER_INTELLIGENCE.md](./PROVIDER_INTELLIGENCE.md), [RISK_INTELLIGENCE.md](./RISK_INTELLIGENCE.md), and [INVESTIGATION_ANALYTICS.md](./INVESTIGATION_ANALYTICS.md).
+
 ### Phase 15 — Investigation Workflow & Evidence Management
 - Extended `Investigation`, `InvestigationAssignment`, `EvidenceRecord`, `InvestigationFinding`, `InvestigationNote`, and `InvestigationActivity` (`f6b529a9e8ad`) with full lifecycle transitions, due dates/overdue tracking, SHA-256 evidence versioning, finding review dispositions, and immutable note revisions.
 - Implemented `investigation_service.py`, `notification_service.py`, `/api/v1/investigations/*`, `/api/v1/notifications/*`, structured JSON reporting, and `PyMuPDF` PDF report export.

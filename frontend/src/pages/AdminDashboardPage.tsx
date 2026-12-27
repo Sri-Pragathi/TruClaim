@@ -6,6 +6,7 @@ import {
   InvestigationWorkloadChart,
   RiskDistributionChart
 } from "../components/admin/AdminCharts";
+import { UnifiedIntelligenceSection } from "../components/analytics/UnifiedIntelligenceSection";
 import { PageTransition, RevealCard } from "../components/motion";
 import {
   Badge,
@@ -421,6 +422,7 @@ export function AdminDashboardPage() {
         )}
 
         {renderSubModule()}
+        <UnifiedIntelligenceSection />
       </PageTransition>
     </AdminLayout>
   );

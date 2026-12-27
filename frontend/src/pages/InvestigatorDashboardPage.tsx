@@ -4,6 +4,7 @@ import {
   AssignedRiskChart,
   InvestigationProgressChart
 } from "../components/investigator/InvestigatorCharts";
+import { InvestigatorPersonalAnalyticsSection } from "../components/analytics/InvestigatorPersonalAnalyticsSection";
 import { PageTransition, RevealCard } from "../components/motion";
 import {
   Badge,
@@ -430,6 +431,7 @@ export function InvestigatorDashboardPage() {
         )}
 
         {renderSubModule()}
+        <InvestigatorPersonalAnalyticsSection />
 
         <Modal
           isOpen={selectedCase !== null}

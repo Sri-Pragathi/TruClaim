@@ -83,3 +83,8 @@ Base URL prefix: `/api/v1`
 - `POST /api/v1/investigations/<inv_id>/notes` — Add internal note or immutable revision.
 - `GET /api/v1/investigations/<inv_id>/report` and `/report/pdf` — Structured JSON report and PDF export.
 - `GET /api/v1/notifications` and `POST /api/v1/notifications/<notif_id>/read` — User-scoped notifications and read tracking.
+
+## Phase 16 Unified Fraud Intelligence Analytics Endpoints
+- `GET /api/v1/analytics/executive` — Admin-only (`admin:analytics:view`) SQL-aggregated executive analytics (`range`: `7d|30d|90d|12m|custom|all`, `start_date`, `end_date`, `risk_category`, `hospital_id`, `engine`).
+- `GET /api/v1/analytics/providers` — Admin-only paginated provider claim concentration and billing analytics.
+- `GET /api/v1/analytics/investigator` — Investigator-scoped personal assigned-claim, overdue, and evidence/document review analytics.

@@ -4,6 +4,7 @@ from flask import Blueprint
 
 from app.api.admin_dashboard import admin_dashboard_bp
 from app.api.admin_users import admin_bp, investigator_bp
+from app.api.analytics import analytics_bp
 from app.api.anomaly import anomaly_bp
 from app.api.auth import auth_bp
 from app.api.claims import claims_bp
@@ -31,3 +32,4 @@ api_v1_bp.register_blueprint(documents_bp)
 api_v1_bp.register_blueprint(copilot_bp)
 api_v1_bp.register_blueprint(investigations_bp)
 api_v1_bp.register_blueprint(notifications_bp)
+api_v1_bp.register_blueprint(analytics_bp)
