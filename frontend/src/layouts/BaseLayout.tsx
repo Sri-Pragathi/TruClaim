@@ -42,6 +42,19 @@ export function BaseLayout({ children }: BaseLayoutProps) {
               Design System
             </Link>
 
+            {isAuthenticated && hasRole(["admin", "investigator"]) && (
+              <Link
+                to="/claims"
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                  location.pathname.startsWith("/claims")
+                    ? "bg-navy-900 text-ink-inverse"
+                    : "text-ink-secondary hover:bg-surface-muted hover:text-navy-900"
+                }`}
+              >
+                Claims
+              </Link>
+            )}
+
             {isAuthenticated && hasRole(["admin"]) && (
               <Link
                 to="/admin"

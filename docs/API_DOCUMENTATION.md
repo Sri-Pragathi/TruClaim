@@ -1,0 +1,34 @@
+# TruClaim — API Documentation (Phases 1–8)
+
+Base URL prefix: `/api/v1`
+
+## 1. Health & Readiness
+- `GET /api/v1/health` — Application status, API version, DB connectivity, environment.
+- `GET /api/v1/health/ready` — Readiness probe (`200` when DB responds to `SELECT 1`, else `503`).
+
+## 2. Authentication (`/api/v1/auth`)
+- `POST /api/v1/auth/register` — Public registration (locked to `investigator` role; returns `201` + JWT).
+- `POST /api/v1/auth/login` — Authenticate with email/password (`200` + JWT).
+- `GET /api/v1/auth/me` — Return active authenticated user and DB-derived permissions.
+- `POST /api/v1/auth/logout` — Revoke active JWT `jti`.
+
+## 3. Admin & Dashboards (`/api/v1/admin`, `/api/v1/investigator`)
+- `GET /api/v1/admin/users`, `POST /api/v1/admin/users`, `PATCH /api/v1/admin/users/<id>/status`, `PATCH /api/v1/admin/users/<id>/role`
+- `GET /api/v1/admin/audit-logs`
+- `GET /api/v1/admin/dashboard?range=7d|30d|90d|all`
+- `GET /api/v1/investigator/dashboard` (strictly scoped to `g.current_user.id`)
+
+## 4. Hospitalization Claims Management (`/api/v1/claims`)
+
+| Method & Path | Permissions | Description |
+| --- | --- | --- |
+| `GET /api/v1/claims` | `claims:all:view` (Admin) or `claims:assigned:view` (Investigator, scoped to assigned claims) | List, search (`search`), filter (`status`, `risk_category`, `hospital_id`, `provider_id`, `date_from`, `date_to`), sort (`sort_by`, `sort_dir`), and paginate (`page`, `per_page`). |
+| `GET /api/v1/claims/metadata` | Same as above | Reference lists (hospitals, providers, statuses; plus patients/policies/investigators for Admin). |
+| `GET /api/v1/claims/<id>` | Same + assignment check for Investigators | Complete 12-section claim workspace payload. |
+| `GET /api/v1/claims/<id>/history` | Same + assignment check | Chronological `ClaimStatusHistory` entries. |
+| `GET /api/v1/claims/<id>/items` | Same + assignment check | Itemized `ClaimItem` rows. |
+| `GET /api/v1/claims/<id>/documents` | Same + assignment check | Non-deleted `ClaimDocument` metadata. |
+| `POST /api/v1/claims` | `claims:create` (Admin) | Create hospitalization claim (`discharge_date >= admission_date`, non-negative `Numeric(12,2)` amounts, duplicate protection `409`, initial `ClaimStatusHistory` + `AuditLog`). |
+| `PATCH /api/v1/claims/<id>` | `claims:edit` (Admin) | Update permitted clinical/billing fields; rejects protected fields (`id`, `claim_number`, `status`, `created_at`, `updated_at`, `is_synthetic`). |
+| `POST /api/v1/claims/<id>/status` | `claims:status:update` + assignment check | Validated lifecycle transition (`submitted`, `under_review`, `flagged`, `escalated`, `approved`, `rejected`, `closed`). Investigators are restricted to `under_review`, `flagged`, `escalated`. Requires `reason` and records `ClaimStatusHistory` + `AuditLog`. |
+| `POST /api/v1/claims/<id>/assign` | `claims:assign` (Admin) | Assign or reassign an active `investigator` user; updates `Investigation`, `InvestigationAssignment`, `InvestigationActivity`, `Notification`, and `AuditLog`. |

@@ -16,9 +16,16 @@ class Permission:
     ADMIN_ANALYTICS_VIEW = "admin:analytics:view"
     ADMIN_CONFIG_MANAGE = "admin:config:manage"
 
+    # Claims Management permissions
+    CLAIMS_ALL_VIEW = "claims:all:view"
+    CLAIMS_ASSIGNED_VIEW = "claims:assigned:view"
+    CLAIMS_CREATE = "claims:create"
+    CLAIMS_EDIT = "claims:edit"
+    CLAIMS_STATUS_UPDATE = "claims:status:update"
+    CLAIMS_ASSIGN = "claims:assign"
+
     # Investigation permissions
     INVESTIGATION_AREA_ACCESS = "investigation:area:access"
-    CLAIMS_ASSIGNED_VIEW = "claims:assigned:view"
     INVESTIGATION_RECORDS_VIEW = "investigation:records:view"
     INVESTIGATION_TOOLS_USE = "investigation:tools:use"
     INVESTIGATION_REPORTS_ACCESS = "investigation:reports:access"
@@ -33,12 +40,18 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
             Permission.ADMIN_AUDIT_VIEW,
             Permission.ADMIN_ANALYTICS_VIEW,
             Permission.ADMIN_CONFIG_MANAGE,
+            Permission.CLAIMS_ALL_VIEW,
+            Permission.CLAIMS_CREATE,
+            Permission.CLAIMS_EDIT,
+            Permission.CLAIMS_STATUS_UPDATE,
+            Permission.CLAIMS_ASSIGN,
         }
     ),
     "investigator": frozenset(
         {
             Permission.INVESTIGATION_AREA_ACCESS,
             Permission.CLAIMS_ASSIGNED_VIEW,
+            Permission.CLAIMS_STATUS_UPDATE,
             Permission.INVESTIGATION_RECORDS_VIEW,
             Permission.INVESTIGATION_TOOLS_USE,
             Permission.INVESTIGATION_REPORTS_ACCESS,

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AssignedRiskChart,
   InvestigationProgressChart
@@ -392,14 +393,21 @@ export function InvestigatorDashboardPage() {
           title={`Welcome, ${user?.full_name ?? "Investigator"}`}
           subtitle="Review your assigned hospitalization claims, track investigation progress, and monitor risk priorities."
           actions={
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => void loadDashboard()}
-              loading={isLoading}
-            >
-              Refresh Queue
-            </Button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link to="/claims">
+                <Button variant="primary" size="md">
+                  View Assigned Claims
+                </Button>
+              </Link>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => void loadDashboard()}
+                loading={isLoading}
+              >
+                Refresh Queue
+              </Button>
+            </div>
           }
         />
 

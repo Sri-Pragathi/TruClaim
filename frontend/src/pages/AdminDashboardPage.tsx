@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ClaimTrendsChart,
   DetectionOverviewChart,
@@ -379,6 +380,11 @@ export function AdminDashboardPage() {
           subtitle="Hospitalization FWA operations, risk distribution, and audit monitoring."
           actions={
             <div className="flex flex-wrap items-center gap-2.5">
+              <Link to="/claims">
+                <Button variant="gold" size="md">
+                  Manage Claims
+                </Button>
+              </Link>
               <Select
                 aria-label="Date range filter"
                 value={dateRange}

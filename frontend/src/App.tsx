@@ -1,9 +1,15 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { AdminRoute, InvestigatorRoute } from "./components/auth/ProtectedRoute";
+import {
+  AdminRoute,
+  InvestigatorRoute,
+  ProtectedRoute
+} from "./components/auth/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { BaseLayout } from "./layouts/BaseLayout";
 import { AccessDeniedPage } from "./pages/AccessDeniedPage";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import { ClaimDetailsPage } from "./pages/ClaimDetailsPage";
+import { ClaimsListPage } from "./pages/ClaimsListPage";
 import { DesignSystemPage } from "./pages/DesignSystemPage";
 import { FoundationPage } from "./pages/FoundationPage";
 import { InvestigatorDashboardPage } from "./pages/InvestigatorDashboardPage";
@@ -45,6 +51,26 @@ export function App() {
               <InvestigatorRoute>
                 <InvestigatorDashboardPage />
               </InvestigatorRoute>
+            }
+          />
+          <Route
+            path="/claims"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "investigator"]}>
+                <BaseLayout>
+                  <ClaimsListPage />
+                </BaseLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/claims/:claimId"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "investigator"]}>
+                <BaseLayout>
+                  <ClaimDetailsPage />
+                </BaseLayout>
+              </ProtectedRoute>
             }
           />
           <Route path="/access-denied" element={<AccessDeniedPage />} />
