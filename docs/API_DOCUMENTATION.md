@@ -43,3 +43,12 @@ Base URL prefix: `/api/v1`
 - `POST /api/v1/ml/models/train` — Admin-only (`admin:config:manage`) controlled training of Isolation Forest; persists artifact under `data/models/` with SHA-256 checksum and logs `ml_model.trained`.
 - `POST /api/v1/claims/<id>/anomaly-evaluate` — Run Isolation Forest + SHAP evaluation on a claim (Admin or assigned Investigator); preserves existing rule signals and logs `claim.anomaly_evaluated`.
 - `GET /api/v1/claims/<id>/anomaly-assessment` — Retrieve latest ML anomaly score, classification, model version, and top contributing features.
+
+## Phase 12 Graph-Based Fraud Network Endpoints
+- `GET /api/v1/graph/overview` — RBAC-scoped graph summary (Admin: full graph; Investigator: assigned claims subgraph).
+- `GET /api/v1/graph/networks` — Paginated connected clusters (`page`, `per_page`, `min_risk`).
+- `GET /api/v1/graph/networks/<cluster_id>` — Cytoscape-ready `elements` (`nodes`, `edges`) and findings for a connected cluster.
+- `GET /api/v1/graph/entities/<entity_type>/<entity_id>` — 2-hop Cytoscape ego-graph neighborhood (`patient`, `provider`, `hospital`, `policy`, `claim`).
+- `POST /api/v1/graph/analyze` — Admin-only (`admin:config:manage`) NetworkX analysis execution with fingerprint deduplication and `graph.analysis_run` audit logging.
+- `GET /api/v1/graph/findings` — Paginated persisted network findings (`risk_category`, `pattern_type`), scoped by investigator assignments.
+- `GET /api/v1/graph/findings/<finding_id>` — Retrieve finding details with RBAC check and `graph.finding_viewed` audit logging.

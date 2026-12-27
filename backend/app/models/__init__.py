@@ -24,6 +24,7 @@ from app.models.claim import (
     HospitalizationClaim,
 )
 from app.models.document import ClaimDocument, DocumentExtraction
+from app.models.graph_intelligence import GraphAnalysisRun, GraphNetworkFinding
 from app.models.healthcare import (
     HealthcareProvider,
     Hospital,
@@ -56,6 +57,8 @@ __all__ = [
     "DetectionSignal",
     "DocumentExtraction",
     "EvidenceRecord",
+    "GraphAnalysisRun",
+    "GraphNetworkFinding",
     "GraphRelationshipRef",
     "HealthcareProvider",
     "Hospital",

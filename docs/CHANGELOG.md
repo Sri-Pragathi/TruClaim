@@ -4,6 +4,13 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 12 — Graph-Based Fraud Network Analysis
+- Implemented NetworkX graph engine (`backend/app/engines/graph/`) with typed entities (`patient`, `provider`, `hospital`, `policy`, `claim`), database provenance, connected components, centrality with large-graph pivot safeguard, greedy modularity communities, and 6 suspicious pattern detectors.
+- Added `GraphAnalysisRun` and `GraphNetworkFinding` models, extended `GraphRelationshipRef`, and generated Alembic migration `d90df7c7e49b`.
+- Added RBAC-scoped `/api/v1/graph/*` REST endpoints (`graph_service.py`, `graph.py`) with fingerprint deduplication and audit logging.
+- Built interactive Cytoscape.js **Fraud Network Explorer** (`/network`, `NetworkExplorerPage.tsx`, `CytoscapeNetworkCanvas.tsx`) with entity inspection, legend, and cluster highlighting.
+- Added [GRAPH_ANALYSIS_ARCHITECTURE.md](./GRAPH_ANALYSIS_ARCHITECTURE.md), [NETWORK_DETECTION_PATTERNS.md](./NETWORK_DETECTION_PATTERNS.md), and [GRAPH_RISK_SCORING.md](./GRAPH_RISK_SCORING.md).
+
 ### Phase 11 — Machine Learning & Anomaly Detection
 - Implemented PII-free, leakage-free feature engineering (`backend/app/engines/anomaly/features.py`, `FEATURE_SCHEMA_VERSION = "1.0.0"`).
 - Implemented reproducible Isolation Forest training, SHA-256 verified artifact persistence (`data/models/`), `MLModelRegistry` versioning, and SHAP `TreeExplainer` explanations (`model.py`, `anomaly_service.py`).

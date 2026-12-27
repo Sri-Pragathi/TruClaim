@@ -131,11 +131,18 @@ class GraphRelationshipRef(db.Model):
         db.ForeignKey("risk_assessments.id", ondelete="SET NULL"),
         nullable=True,
     )
+    analysis_run_id = db.Column(
+        db.Integer,
+        db.ForeignKey("graph_analysis_runs.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     source_entity_type = db.Column(db.String(32), nullable=False)
     source_entity_id = db.Column(db.String(64), nullable=False)
     target_entity_type = db.Column(db.String(32), nullable=False)
     target_entity_id = db.Column(db.String(64), nullable=False)
     relationship_type = db.Column(db.String(64), nullable=False)
+    provenance_record_id = db.Column(db.String(64), nullable=True)
     weight = db.Column(db.Numeric(6, 4), nullable=False, default=1)
     explanation = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)

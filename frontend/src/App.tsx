@@ -14,6 +14,7 @@ import { DesignSystemPage } from "./pages/DesignSystemPage";
 import { FoundationPage } from "./pages/FoundationPage";
 import { InvestigatorDashboardPage } from "./pages/InvestigatorDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
+import { NetworkExplorerPage } from "./pages/NetworkExplorerPage";
 import { RegisterPage } from "./pages/RegisterPage";
 
 export function App() {
@@ -69,6 +70,16 @@ export function App() {
               <ProtectedRoute allowedRoles={["admin", "investigator"]}>
                 <BaseLayout>
                   <ClaimDetailsPage />
+                </BaseLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/network"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "investigator"]}>
+                <BaseLayout>
+                  <NetworkExplorerPage />
                 </BaseLayout>
               </ProtectedRoute>
             }

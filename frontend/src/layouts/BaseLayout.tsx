@@ -43,16 +43,28 @@ export function BaseLayout({ children }: BaseLayoutProps) {
             </Link>
 
             {isAuthenticated && hasRole(["admin", "investigator"]) && (
-              <Link
-                to="/claims"
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                  location.pathname.startsWith("/claims")
-                    ? "bg-navy-900 text-ink-inverse"
-                    : "text-ink-secondary hover:bg-surface-muted hover:text-navy-900"
-                }`}
-              >
-                Claims
-              </Link>
+              <>
+                <Link
+                  to="/claims"
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                    location.pathname.startsWith("/claims")
+                      ? "bg-navy-900 text-ink-inverse"
+                      : "text-ink-secondary hover:bg-surface-muted hover:text-navy-900"
+                  }`}
+                >
+                  Claims
+                </Link>
+                <Link
+                  to="/network"
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                    location.pathname.startsWith("/network")
+                      ? "bg-navy-900 text-ink-inverse"
+                      : "text-ink-secondary hover:bg-surface-muted hover:text-navy-900"
+                  }`}
+                >
+                  Network Explorer
+                </Link>
+              </>
             )}
 
             {isAuthenticated && hasRole(["admin"]) && (
