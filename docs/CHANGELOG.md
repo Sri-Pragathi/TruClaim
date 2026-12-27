@@ -4,6 +4,12 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 9 — Dataset Acquisition & Data Engineering
+- Evaluated CMS DE-SynPUF Sample 1 Inpatient Claims (`66,773` rows, `81` columns) and documented suitability/limitations in [DATASET_EVALUATION.md](./DATASET_EVALUATION.md).
+- Acquired official CMS Sample 1 Inpatient Claims ZIP (`data/raw/cms_desynpuf/`, gitignored via `data/`) with SHA-256 manifest.
+- Implemented 8-stage data engineering pipeline (`backend/app/data_engineering/pipeline.py`), seeded synthetic hospitalization generator (`synthetic_generator.py`), and post-load quality verification (`quality.py`).
+- Added [DATA_ENGINEERING_PIPELINE.md](./DATA_ENGINEERING_PIPELINE.md) and [SYNTHETIC_DATA_STRATEGY.md](./SYNTHETIC_DATA_STRATEGY.md).
+
 ### Phase 8 — Claims Management Module
 - Extended RBAC permissions (`claims:all:view`, `claims:create`, `claims:edit`, `claims:status:update`, `claims:assign`).
 - Implemented `/api/v1/claims` REST endpoints, lifecycle state machine, duplicate protection, assignment/reassignment, and audit logging.
