@@ -4,6 +4,13 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 13 — Document Intelligence (OCR + Gemini AI Extraction)
+- Evaluated OCR engines on Windows Python 3.12 and implemented local multi-page PDF/image OCR using `PyMuPDF` (`pymupdf==2.3`) and `RapidOCR` (`rapidocr-onnxruntime==1.4.4`, PaddleOCR ONNX).
+- Implemented configurable PII redaction and external-AI privacy gate (`backend/app/engines/documents/privacy.py`) plus `GeminiProvider` adapter (`backend/app/services/ai/gemini_provider.py`, `google-genai==3.12.0`).
+- Extended `ClaimDocument`, added `DocumentPage`, `ExtractedField`, and `DocumentInconsistency` models, and applied Alembic migration `7ffa7f4c87b8`.
+- Added `/api/v1/claims/<id>/documents/*` REST APIs, cross-document comparison engine (`comparator.py`), and Section 10 `DocumentIntelligencePanel` in `ClaimDetailsPage`.
+- Added [DOCUMENT_INTELLIGENCE_ARCHITECTURE.md](./DOCUMENT_INTELLIGENCE_ARCHITECTURE.md), [OCR_ENGINE_EVALUATION.md](./OCR_ENGINE_EVALUATION.md), [GEMINI_INTEGRATION.md](./GEMINI_INTEGRATION.md), [DOCUMENT_EXTRACTION_SCHEMA.md](./DOCUMENT_EXTRACTION_SCHEMA.md), [CROSS_DOCUMENT_VALIDATION.md](./CROSS_DOCUMENT_VALIDATION.md), and [HEALTHCARE_DATA_PRIVACY.md](./HEALTHCARE_DATA_PRIVACY.md).
+
 ### Phase 12 — Graph-Based Fraud Network Analysis
 - Implemented NetworkX graph engine (`backend/app/engines/graph/`) with typed entities (`patient`, `provider`, `hospital`, `policy`, `claim`), database provenance, connected components, centrality with large-graph pivot safeguard, greedy modularity communities, and 6 suspicious pattern detectors.
 - Added `GraphAnalysisRun` and `GraphNetworkFinding` models, extended `GraphRelationshipRef`, and generated Alembic migration `d90df7c7e49b`.

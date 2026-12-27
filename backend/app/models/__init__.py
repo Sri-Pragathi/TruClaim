@@ -23,7 +23,13 @@ from app.models.claim import (
     ClaimStatusHistory,
     HospitalizationClaim,
 )
-from app.models.document import ClaimDocument, DocumentExtraction
+from app.models.document import (
+    ClaimDocument,
+    DocumentExtraction,
+    DocumentInconsistency,
+    DocumentPage,
+    ExtractedField,
+)
 from app.models.graph_intelligence import GraphAnalysisRun, GraphNetworkFinding
 from app.models.healthcare import (
     HealthcareProvider,
@@ -56,7 +62,10 @@ __all__ = [
     "DOCUMENT_PROCESSING_STATUSES",
     "DetectionSignal",
     "DocumentExtraction",
+    "DocumentInconsistency",
+    "DocumentPage",
     "EvidenceRecord",
+    "ExtractedField",
     "GraphAnalysisRun",
     "GraphNetworkFinding",
     "GraphRelationshipRef",

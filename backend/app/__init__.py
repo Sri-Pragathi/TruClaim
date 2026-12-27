@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from dotenv import load_dotenv
@@ -20,7 +21,8 @@ def create_app(
     config_overrides: dict[str, Any] | None = None,
 ) -> Flask:
     """Create and configure a TruClaim Flask application instance."""
-    load_dotenv()
+    if not os.getenv("PYTEST_CURRENT_TEST"):
+        load_dotenv()
 
     flask_app = Flask(__name__)
     loaded_config = load_config(config_name=config_name, overrides=config_overrides)

@@ -8,6 +8,7 @@ from app.api.anomaly import anomaly_bp
 from app.api.auth import auth_bp
 from app.api.claims import claims_bp
 from app.api.detection import detection_bp
+from app.api.documents import documents_bp
 from app.api.graph import graph_bp
 from app.api.health import health_bp
 from app.api.investigator_dashboard import investigator_dashboard_bp
@@ -23,3 +24,4 @@ api_v1_bp.register_blueprint(claims_bp)
 api_v1_bp.register_blueprint(detection_bp)
 api_v1_bp.register_blueprint(anomaly_bp)
 api_v1_bp.register_blueprint(graph_bp)
+api_v1_bp.register_blueprint(documents_bp)

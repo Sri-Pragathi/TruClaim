@@ -52,3 +52,18 @@ Base URL prefix: `/api/v1`
 - `POST /api/v1/graph/analyze` — Admin-only (`admin:config:manage`) NetworkX analysis execution with fingerprint deduplication and `graph.analysis_run` audit logging.
 - `GET /api/v1/graph/findings` — Paginated persisted network findings (`risk_category`, `pattern_type`), scoped by investigator assignments.
 - `GET /api/v1/graph/findings/<finding_id>` — Retrieve finding details with RBAC check and `graph.finding_viewed` audit logging.
+
+## Phase 13 Document Intelligence Endpoints
+- `GET /api/v1/documents/ai-status` — Safe Gemini configuration status without exposing `GEMINI_API_KEY`.
+- `GET /api/v1/claims/<claim_id>/documents` — Paginated list of claim documents.
+- `POST /api/v1/claims/<claim_id>/documents` — Multipart upload (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`, max 10 MB, SHA-256 duplicate check).
+- `GET /api/v1/claims/<claim_id>/documents/<doc_id>` — Document details, page-level OCR, and extracted fields.
+- `GET /api/v1/claims/<claim_id>/documents/<doc_id>/file` — Authorized document file retrieval.
+- `POST /api/v1/claims/<claim_id>/documents/<doc_id>/ocr` — Run local PyMuPDF + RapidOCR extraction.
+- `POST /api/v1/claims/<claim_id>/documents/<doc_id>/extract` — Run PII redaction gate + Gemini structured JSON extraction.
+- `POST /api/v1/claims/<claim_id>/documents/<doc_id>/review` — Mark document as reviewed (`verified`).
+- `POST /api/v1/claims/<claim_id>/documents/fields/<field_id>/verify` — Verify or reject an extracted field.
+- `PATCH /api/v1/claims/<claim_id>/documents/fields/<field_id>` — Correct an extracted field with required reason and preserved `original_value`.
+- `POST /api/v1/claims/<claim_id>/documents/compare` — Run cross-document inconsistency comparison.
+- `GET /api/v1/claims/<claim_id>/documents/inconsistencies` — List cross-document inconsistencies.
+- `POST /api/v1/claims/<claim_id>/documents/inconsistencies/<inc_id>/resolve` — Resolve or dismiss an inconsistency.

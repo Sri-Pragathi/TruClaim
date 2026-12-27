@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Permission } from "../auth/permissions";
 import { ClaimFormModal } from "../components/claims/ClaimFormModal";
+import { DocumentIntelligencePanel } from "../components/documents/DocumentIntelligencePanel";
 import { PageTransition } from "../components/motion";
 import {
   Badge,
@@ -504,22 +505,8 @@ export function ClaimDetailsPage() {
         </Card>
       </div>
 
-      {/* 10. Available Documents */}
-      <Card className="space-y-4">
-        <SectionHeader title="10. Available Documents" />
-        {claim.documents.length === 0 ? (
-          <EmptyState title="No Documents Uploaded" description="Document uploads and OCR extraction arrive in Phase 13." />
-        ) : (
-          <ul className="divide-y divide-line-subtle text-sm">
-            {claim.documents.map((d) => (
-              <li key={d.id} className="py-2 flex items-center justify-between">
-                <span>{d.original_filename} ({d.document_type})</span>
-                <Badge variant="neutral">{d.processing_status}</Badge>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      {/* 10. Available Documents & Document Intelligence */}
+      <DocumentIntelligencePanel claimId={claim.id} />
 
       {evalError && (
         <div
