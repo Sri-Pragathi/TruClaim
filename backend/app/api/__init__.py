@@ -6,6 +6,7 @@ from app.api.admin_dashboard import admin_dashboard_bp
 from app.api.admin_users import admin_bp, investigator_bp
 from app.api.auth import auth_bp
 from app.api.claims import claims_bp
+from app.api.detection import detection_bp
 from app.api.health import health_bp
 from app.api.investigator_dashboard import investigator_dashboard_bp
 
@@ -17,3 +18,4 @@ api_v1_bp.register_blueprint(admin_dashboard_bp)
 api_v1_bp.register_blueprint(investigator_bp)
 api_v1_bp.register_blueprint(investigator_dashboard_bp)
 api_v1_bp.register_blueprint(claims_bp)
+api_v1_bp.register_blueprint(detection_bp)

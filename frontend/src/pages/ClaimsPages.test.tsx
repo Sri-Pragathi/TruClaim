@@ -247,4 +247,105 @@ describe("ClaimsListPage & ClaimDetailsPage", () => {
       screen.getByRole("heading", { name: "Confirm Claim Status Change" })
     ).toBeInTheDocument();
   });
+
+  it("triggers rule evaluation and renders Risk Assessment and Detection Signals", async () => {
+    window.sessionStorage.setItem("truclaim_session_token", "admin-jwt");
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      if (url.endsWith("/auth/me")) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ status: "ok", user: ADMIN_USER }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          })
+        );
+      }
+      if (url.includes("/claims/metadata")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              status: "ok",
+              hospitals: [],
+              providers: [],
+              patients: [],
+              policies: [],
+              investigators: [],
+              statuses: ["submitted", "under_review", "flagged"]
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          )
+        );
+      }
+      if (url.endsWith("/claims/42/evaluate") && init?.method === "POST") {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              status: "ok",
+              reused_existing: false,
+              history_count: 1,
+              risk_assessment: {
+                id: 99,
+                overall_score: "45.00",
+                risk_category: "High",
+                model_confidence: null,
+                explanation_summary:
+                  "Assigned High risk (score 45.00/100) based on 1 triggered rule(s).",
+                assessed_at: "2026-10-02T12:00:00Z"
+              },
+              detection_signals: [
+                {
+                  id: 501,
+                  engine_type: "rule",
+                  signal_code: "RULE_BILL_HIGH_AMOUNT",
+                  signal_name: "Unusually High Hospitalization Charges",
+                  score: "45.00",
+                  severity: "High",
+                  explanation: "Total billed exceeds benchmark.",
+                  category: "billing_anomaly",
+                  observed_value: "total=$60000.00",
+                  expected_value: "<= $50000.00",
+                  evidence_references: ["claim:CLM-2026-0042:total_billed_amount"],
+                  rule_version: "1.0.0"
+                }
+              ]
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          )
+        );
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ status: "ok", claim: SAMPLE_CLAIM_DETAIL }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+    });
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={["/claims/42"]}>
+          <Routes>
+            <Route path="/claims/:claimId" element={<ClaimDetailsPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Run Rule Evaluation" })
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Run Rule Evaluation" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("11. Risk Assessment")).toBeInTheDocument();
+    });
+    expect(screen.getByText("High Risk")).toBeInTheDocument();
+    expect(screen.getByText("12. Detection Signals")).toBeInTheDocument();
+    expect(
+      screen.getByText("Unusually High Hospitalization Charges")
+    ).toBeInTheDocument();
+  });
 });

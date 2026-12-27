@@ -32,3 +32,8 @@ Base URL prefix: `/api/v1`
 | `PATCH /api/v1/claims/<id>` | `claims:edit` (Admin) | Update permitted clinical/billing fields; rejects protected fields (`id`, `claim_number`, `status`, `created_at`, `updated_at`, `is_synthetic`). |
 | `POST /api/v1/claims/<id>/status` | `claims:status:update` + assignment check | Validated lifecycle transition (`submitted`, `under_review`, `flagged`, `escalated`, `approved`, `rejected`, `closed`). Investigators are restricted to `under_review`, `flagged`, `escalated`. Requires `reason` and records `ClaimStatusHistory` + `AuditLog`. |
 | `POST /api/v1/claims/<id>/assign` | `claims:assign` (Admin) | Assign or reassign an active `investigator` user; updates `Investigation`, `InvestigationAssignment`, `InvestigationActivity`, `Notification`, and `AuditLog`. |
+
+## 5. Rule-Based Detection (`/api/v1/rules`, `/api/v1/claims/<id>/evaluate`)
+- `GET /api/v1/rules` — List all registered FWA rules, categories, thresholds, and versions.
+- `POST /api/v1/claims/<id>/evaluate` — Execute enabled rules on a claim (Admin or assigned Investigator); prevents duplicate signals on unchanged claim data (`reused_existing`), preserves assessment history, and logs `claim.rule_evaluated`.
+- `GET /api/v1/claims/<id>/risk-assessment` — Retrieve latest `RiskAssessment`, `DetectionSignal`s, and `history_count`.

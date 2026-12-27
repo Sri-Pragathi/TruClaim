@@ -461,6 +461,11 @@ def get_claim_details(*, claim_id: int, user: User) -> dict[str, Any]:
                         "score": f"{sig.score:.2f}",
                         "severity": sig.severity,
                         "explanation": sig.explanation,
+                        **(
+                            json.loads(sig.evidence_ref_json)
+                            if sig.evidence_ref_json
+                            else {}
+                        ),
                     }
                     for sig in latest_risk.signals
                 ]

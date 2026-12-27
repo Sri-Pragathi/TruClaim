@@ -4,6 +4,12 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 10 — Rule-Based FWA Detection Engine
+- Implemented extensible `RuleRegistry` and 10 hospitalization FWA rules across Billing, Hospitalization, Provider, and Data Inconsistency categories (`backend/app/engines/rules/`).
+- Implemented `detection_service.py` with SHA-256 fingerprint duplicate-signal prevention, assessment history preservation, explainable risk aggregation, and audit logging.
+- Added `/api/v1/rules`, `/api/v1/claims/<id>/evaluate`, and `/api/v1/claims/<id>/risk-assessment`, plus Claim Details UI integration.
+- Added [RULE_BASED_DETECTION.md](./RULE_BASED_DETECTION.md) and [RISK_SCORING_METHODOLOGY.md](./RISK_SCORING_METHODOLOGY.md).
+
 ### Phase 9 — Dataset Acquisition & Data Engineering
 - Evaluated CMS DE-SynPUF Sample 1 Inpatient Claims (`66,773` rows, `81` columns) and documented suitability/limitations in [DATASET_EVALUATION.md](./DATASET_EVALUATION.md).
 - Acquired official CMS Sample 1 Inpatient Claims ZIP (`data/raw/cms_desynpuf/`, gitignored via `data/`) with SHA-256 manifest.

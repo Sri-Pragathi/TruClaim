@@ -154,7 +154,22 @@ export interface ClaimDetails {
     score: string;
     severity: RiskCategory;
     explanation: string;
+    category?: string;
+    description?: string;
+    observed_value?: string;
+    expected_value?: string | null;
+    evidence_references?: string[];
+    rule_version?: string;
+    created_at?: string | null;
   }>;
+}
+
+export interface ClaimEvaluationResponse {
+  status: string;
+  reused_existing: boolean;
+  history_count: number;
+  risk_assessment: ClaimDetails["risk_assessment"];
+  detection_signals: ClaimDetails["detection_signals"];
 }
 
 export interface ClaimDetailsResponse {

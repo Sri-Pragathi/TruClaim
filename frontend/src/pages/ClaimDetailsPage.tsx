@@ -19,12 +19,26 @@ import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../services/api";
 import {
   assignClaimInvestigator,
+  evaluateClaimRules,
   fetchClaimDetails,
   fetchClaimsMetadata,
   transitionClaimStatus,
   updateClaim
 } from "../services/claimsService";
-import type { ClaimDetails, ClaimsMetadataResponse } from "../types/claims";
+import type { ClaimDetails, ClaimsMetadataResponse, RiskCategory } from "../types/claims";
+
+function riskBadgeVariant(category: RiskCategory) {
+  switch (category) {
+    case "Low":
+      return "success" as const;
+    case "Medium":
+      return "warning" as const;
+    case "High":
+      return "high" as const;
+    case "Critical":
+      return "danger" as const;
+  }
+}
 
 export function ClaimDetailsPage() {
   const { claimId } = useParams<{ claimId: string }>();
@@ -51,6 +65,10 @@ export function ClaimDetailsPage() {
   const [confirmAssignOpen, setConfirmAssignOpen] = useState(false);
   const [assignError, setAssignError] = useState<string | null>(null);
   const [isAssigning, setIsAssigning] = useState(false);
+
+  // Rule evaluation controls
+  const [isEvaluating, setIsEvaluating] = useState(false);
+  const [evalError, setEvalError] = useState<string | null>(null);
 
   const loadDetails = useCallback(async () => {
     if (!token || Number.isNaN(numericId)) return;
@@ -145,6 +163,26 @@ export function ClaimDetailsPage() {
     }
   };
 
+  const handleRunRuleEvaluation = async () => {
+    if (!token || !claim) return;
+    setEvalError(null);
+    setIsEvaluating(true);
+    try {
+      const res = await evaluateClaimRules(token, claim.id);
+      setClaim({
+        ...claim,
+        risk_assessment: res.risk_assessment,
+        detection_signals: res.detection_signals
+      });
+    } catch (err) {
+      setEvalError(
+        err instanceof ApiError ? err.message : "Rule evaluation failed."
+      );
+    } finally {
+      setIsEvaluating(false);
+    }
+  };
+
   const canEdit = hasPermission(Permission.CLAIMS_EDIT);
   const canAssign = hasPermission(Permission.CLAIMS_ASSIGN);
   const canUpdateStatus = hasPermission(Permission.CLAIMS_STATUS_UPDATE);
@@ -186,6 +224,13 @@ export function ClaimDetailsPage() {
             <Link to="/claims">
               <Button variant="secondary">Back to Claims</Button>
             </Link>
+            <Button
+              variant="primary"
+              loading={isEvaluating}
+              onClick={() => void handleRunRuleEvaluation()}
+            >
+              Run Rule Evaluation
+            </Button>
             {canEdit && (
               <Button variant="gold" onClick={() => setEditOpen(true)}>
                 Edit Claim
@@ -445,26 +490,84 @@ export function ClaimDetailsPage() {
         )}
       </Card>
 
+      {evalError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-status-danger-border bg-status-danger-bg p-4 text-sm text-status-danger"
+        >
+          {evalError}
+        </div>
+      )}
+
       {/* 11. Risk Assessment (only when actual data exists) */}
       {claim.risk_assessment && (
         <Card className="space-y-3">
-          <SectionHeader title="11. Risk Assessment" />
+          <SectionHeader
+            title="11. Risk Assessment"
+            description={`Last evaluated: ${claim.risk_assessment.assessed_at.slice(0, 19).replace("T", " ")} UTC`}
+          />
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <Badge variant="danger">{claim.risk_assessment.risk_category}</Badge>
-            <span>Score: <strong>{claim.risk_assessment.overall_score}</strong></span>
+            <Badge variant={riskBadgeVariant(claim.risk_assessment.risk_category)}>
+              {claim.risk_assessment.risk_category} Risk
+            </Badge>
+            <span>
+              Overall Score: <strong>{claim.risk_assessment.overall_score}</strong> / 100
+            </span>
           </div>
-          <p className="text-sm text-ink-secondary">{claim.risk_assessment.explanation_summary}</p>
+          <p className="text-sm text-ink-secondary">
+            {claim.risk_assessment.explanation_summary}
+          </p>
         </Card>
       )}
 
       {/* 12. Detection Signals (only when actual data exists) */}
       {claim.detection_signals.length > 0 && (
-        <Card className="space-y-3">
-          <SectionHeader title="12. Detection Signals" />
+        <Card className="space-y-4">
+          <SectionHeader
+            title="12. Detection Signals"
+            description="Individual rule-based indicators with observed values and evidence references."
+          />
           <ul className="divide-y divide-line-subtle text-sm">
             {claim.detection_signals.map((sig) => (
-              <li key={sig.id} className="py-2">
-                <span className="font-medium text-navy-900">[{sig.engine_type}] {sig.signal_name}</span>: {sig.explanation}
+              <li key={sig.id} className="py-3 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant={riskBadgeVariant(sig.severity)}>
+                      {sig.severity}
+                    </Badge>
+                    <span className="font-semibold text-navy-900">
+                      {sig.signal_name}
+                    </span>
+                    <span className="text-xs text-ink-muted">
+                      ({sig.signal_code}
+                      {sig.rule_version ? ` v${sig.rule_version}` : ""})
+                    </span>
+                  </div>
+                  {sig.category && <Badge variant="neutral">{sig.category}</Badge>}
+                </div>
+                {sig.description && (
+                  <p className="text-xs text-ink-muted">{sig.description}</p>
+                )}
+                <p className="text-sm text-ink-secondary">{sig.explanation}</p>
+                {(sig.observed_value || sig.expected_value) && (
+                  <p className="text-xs text-ink-secondary">
+                    {sig.observed_value && (
+                      <span>
+                        <strong>Observed:</strong> {sig.observed_value}
+                      </span>
+                    )}
+                    {sig.expected_value && (
+                      <span className="ml-3">
+                        <strong>Expected:</strong> {sig.expected_value}
+                      </span>
+                    )}
+                  </p>
+                )}
+                {sig.evidence_references && sig.evidence_references.length > 0 && (
+                  <p className="text-xs text-ink-muted">
+                    <strong>Evidence:</strong> {sig.evidence_references.join(", ")}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
