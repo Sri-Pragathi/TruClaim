@@ -33,6 +33,7 @@ from app.models.document import DOCUMENT_TYPES
 from app.services.ai import AIProviderError, GeminiProvider
 from app.services.audit_service import record_audit_event
 from app.services.claims_service import ClaimServiceError, _ensure_claim_access
+from app.services.notification_service import notify_document_inconsistencies
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_UPLOADS_DIR = REPO_ROOT / "data" / "uploads" / "claims"
@@ -655,6 +656,19 @@ def run_cross_document_comparison(user: User, claim_id: int) -> dict[str, Any]:
         resource_id=str(claim_id),
         details={"documents_compared": len(docs), "inconsistency_count": len(created)},
     )
+
+    if created:
+        severity_rank = {"Critical": 4, "High": 3, "Medium": 2, "Low": 1}
+        top_severity = max(
+            (i.severity for i in created),
+            key=lambda s: severity_rank.get(s, 0),
+            default="High",
+        )
+        notify_document_inconsistencies(
+            claim,
+            inconsistency_count=len(created),
+            max_severity=top_severity if top_severity in severity_rank else "High",
+        )
 
     return {
         "claim_id": claim_id,

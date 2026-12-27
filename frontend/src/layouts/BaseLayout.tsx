@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { TruClaimBrand } from "../components/brand";
+import { NotificationBell } from "../components/notifications/NotificationBell";
 import { Badge, Button } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 
@@ -115,6 +116,7 @@ export function BaseLayout({ children }: BaseLayoutProps) {
 
             {isAuthenticated && user ? (
               <div className="flex items-center gap-2 pl-2">
+                <NotificationBell />
                 <Badge variant="gold">{user.full_name}</Badge>
                 <Button
                   size="sm"

@@ -23,6 +23,7 @@ from app.models import (
 )
 from app.services.audit_service import record_audit_event
 from app.services.claims_service import ClaimServiceError, _ensure_claim_access
+from app.services.notification_service import notify_claim_risk_detected
 
 HIGH_VALUE_PROVIDER_THRESHOLD = Decimal("40000.00")
 
@@ -320,6 +321,12 @@ def evaluate_claim_rules(
         commit=False,
     )
     db.session.commit()
+
+    notify_claim_risk_detected(
+        claim,
+        risk_category=category,
+        overall_score=float(overall_score),
+    )
 
     return _serialize_assessment(
         assessment,

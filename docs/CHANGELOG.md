@@ -4,6 +4,13 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 19 — Notifications, Alerts & Real-Time Intelligence
+- Extended `Notification` model (`6e5625be8433`) with `investigation_id`, `severity` (`Critical`, `High`, `Medium`, `Low`, `Informational`), `target_url`, `dedup_key`, and `is_dismissed`.
+- Implemented centralized deduplicated event engine (`notification_service.py`) hooked into `detection_service.py` (High/Critical risk alerts with Low/Medium noise suppression), `document_service.py` (cross-document inconsistencies), and `graph_service.py` (High/Critical graph leads).
+- Extended `/api/v1/notifications/*` with status/severity filtering, pagination, mark-read, mark-all-read, soft dismiss, and authenticated SSE `/api/v1/notifications/stream`.
+- Built `NotificationBell` (header badge + dropdown) and `NotificationsPage` (`/notifications`) with SSE + polling fallback.
+- Added [NOTIFICATIONS_ARCHITECTURE.md](./NOTIFICATIONS_ARCHITECTURE.md).
+
 ### Phase 18 — System Administration, Configuration & Audit Intelligence
 - Added `SystemSetting`, `RuleConfiguration`, and `RuleConfigurationHistory` models plus `ml_models.lifecycle_status` (`b29e2ee787d7`).
 - Implemented `system_admin_service.py` and Admin-only `/api/v1/admin/*` endpoints for honest subsystem health checks, versioned rule threshold updates & rollback, ML model SHA-256 verification & lifecycle controls, non-secret operational settings, and append-only Audit Intelligence search + CSV export.

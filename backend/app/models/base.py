@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from app.extensions import db
 
 RISK_CATEGORIES = ("Low", "Medium", "High", "Critical")
+NOTIFICATION_SEVERITIES = ("Critical", "High", "Medium", "Low", "Informational")
 
 CLAIM_STATUSES = (
     "submitted",

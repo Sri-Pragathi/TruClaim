@@ -104,3 +104,10 @@ Base URL prefix: `/api/v1`
 - `GET /api/v1/admin/ml-models`, `POST /api/v1/admin/ml-models/<model_id>/lifecycle` — ML model inventory, SHA-256 integrity verification, activation, deactivation, and retirement.
 - `GET/PUT /api/v1/admin/settings` — Non-secret operational configuration store.
 - `GET /api/v1/admin/audit-intelligence` and `/export` — Paginated audit search/filtering and formula-safe CSV export.
+
+## Phase 19 Notification Centre & Real-Time Stream Endpoints
+- `GET /api/v1/notifications` — Paginated user-scoped notifications with `status` (`all`, `unread`, `read`) and `severity` (`Critical`, `High`, `Medium`, `Low`, `Informational`) filters.
+- `POST /api/v1/notifications/<id>/read` — Mark a specific notification owned by the current user as read.
+- `POST /api/v1/notifications/read-all` — Mark all unread, non-dismissed notifications for the current user as read.
+- `POST /api/v1/notifications/<id>/dismiss` — Soft-dismiss a notification owned by the current user.
+- `GET /api/v1/notifications/stream` — Authenticated user-scoped SSE (`text/event-stream`) notification snapshot stream.

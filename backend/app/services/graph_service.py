@@ -28,6 +28,7 @@ from app.models import (
     User,
 )
 from app.services.audit_service import record_audit_event
+from app.services.notification_service import notify_graph_high_risk_findings
 
 
 class GraphServiceError(Exception):
@@ -322,6 +323,15 @@ def run_graph_analysis(
             "finding_count": run.finding_count,
         },
     )
+
+    high_critical_count = sum(
+        1 for f in created_findings if f.risk_category in ("High", "Critical")
+    )
+    if high_critical_count > 0:
+        notify_graph_high_risk_findings(
+            run_key=run.run_key,
+            high_critical_count=high_critical_count,
+        )
 
     return {
         "deduplicated": False,
