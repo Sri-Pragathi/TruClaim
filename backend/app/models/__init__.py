@@ -47,6 +47,12 @@ from app.models.investigation import (
     InvestigationNote,
 )
 from app.models.notification import Notification
+from app.models.reporting import (
+    REPORT_CATEGORIES,
+    REPORT_FORMATS,
+    GeneratedReport,
+    ReportTemplate,
+)
 from app.models.revoked_token import RevokedToken
 from app.models.system_probe import SystemProbe
 from app.models.user import VALID_ROLES, User
@@ -69,6 +75,7 @@ __all__ = [
     "DocumentPage",
     "EvidenceRecord",
     "ExtractedField",
+    "GeneratedReport",
     "GraphAnalysisRun",
     "GraphNetworkFinding",
     "GraphRelationshipRef",
@@ -86,7 +93,10 @@ __all__ = [
     "MLModelRegistry",
     "Notification",
     "Patient",
+    "REPORT_CATEGORIES",
+    "REPORT_FORMATS",
     "RISK_CATEGORIES",
+    "ReportTemplate",
     "RevokedToken",
     "RiskAssessment",
     "SIGNAL_ENGINE_TYPES",

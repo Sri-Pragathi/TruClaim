@@ -4,6 +4,12 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 17 — Advanced Reporting & Export Centre
+- Added `ReportTemplate` and `GeneratedReport` models (`dccebe81a0a3`) with 7-day file retention under gitignored `data/reports/`.
+- Implemented `reporting_exporters.py` (`PyMuPDF` PDF with confidentiality labels & page numbers, UTF-8 BOM CSV, `openpyxl` multi-sheet XLSX with auto-filter, and CSV/Excel formula-injection protection) and `reporting_service.py` covering all 10 report categories.
+- Added `/api/v1/reports/*` endpoints and `ReportingCentrePage` (`/reports`) with category cards, filter builder, live preview, template management, and authorized download history.
+- Added [REPORTING_CENTRE_ARCHITECTURE.md](./REPORTING_CENTRE_ARCHITECTURE.md), [REPORT_TEMPLATES.md](./REPORT_TEMPLATES.md), [REPORT_EXPORT_SECURITY.md](./REPORT_EXPORT_SECURITY.md), and [REPORT_DATA_TRACEABILITY.md](./REPORT_DATA_TRACEABILITY.md).
+
 ### Phase 16 — Advanced Analytics & Fraud Intelligence Dashboard
 - Implemented SQL-aggregated unified analytics (`backend/app/services/fraud_analytics_service.py`, `backend/app/api/analytics.py`) with date-range presets (`7d`, `30d`, `90d`, `12m`, `custom`, `all`), period-over-period comparisons, deduplicated claim risk counts, provider billing concentration, and assignment-scoped investigator analytics.
 - Enhanced `AdminDashboardPage` with `UnifiedIntelligenceSection` (Recharts engine breakdown, provider table, drill-down links) and `InvestigatorDashboardPage` with `InvestigatorPersonalAnalyticsSection`.

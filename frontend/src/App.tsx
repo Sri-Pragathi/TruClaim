@@ -18,6 +18,7 @@ import { InvestigatorDashboardPage } from "./pages/InvestigatorDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NetworkExplorerPage } from "./pages/NetworkExplorerPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { ReportingCentrePage } from "./pages/ReportingCentrePage";
 
 export function App() {
   return (
@@ -102,6 +103,16 @@ export function App() {
               <ProtectedRoute allowedRoles={["admin", "investigator"]}>
                 <BaseLayout>
                   <InvestigationDetailPage />
+                </BaseLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "investigator"]}>
+                <BaseLayout>
+                  <ReportingCentrePage />
                 </BaseLayout>
               </ProtectedRoute>
             }

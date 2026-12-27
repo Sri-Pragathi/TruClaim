@@ -88,3 +88,12 @@ Base URL prefix: `/api/v1`
 - `GET /api/v1/analytics/executive` — Admin-only (`admin:analytics:view`) SQL-aggregated executive analytics (`range`: `7d|30d|90d|12m|custom|all`, `start_date`, `end_date`, `risk_category`, `hospital_id`, `engine`).
 - `GET /api/v1/analytics/providers` — Admin-only paginated provider claim concentration and billing analytics.
 - `GET /api/v1/analytics/investigator` — Investigator-scoped personal assigned-claim, overdue, and evidence/document review analytics.
+
+## Phase 17 Reporting & Export Centre Endpoints
+- `GET /api/v1/reports/categories` — List report categories authorized for the current user and supported export formats (`pdf`, `csv`, `xlsx`).
+- `POST /api/v1/reports/preview` — Return live structured report preview JSON.
+- `POST /api/v1/reports/generate` — Generate, persist, and audit-log a PDF, CSV, or XLSX report.
+- `GET /api/v1/reports/history` — Paginated report generation history scoped by ownership/Admin role.
+- `GET /api/v1/reports/history/<report_id>/download` — Authorized file download with `report.downloaded` audit logging.
+- `GET/POST /api/v1/reports/templates` — List and save reusable report templates.
+- `POST /api/v1/reports/templates/<template_id>/duplicate`, `/run`, and `DELETE .../templates/<template_id>` — Duplicate, re-run, or delete saved templates.

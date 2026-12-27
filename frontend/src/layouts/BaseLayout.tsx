@@ -74,6 +74,16 @@ export function BaseLayout({ children }: BaseLayoutProps) {
                 >
                   Investigations
                 </Link>
+                <Link
+                  to="/reports"
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                    location.pathname.startsWith("/reports")
+                      ? "bg-navy-900 text-ink-inverse"
+                      : "text-ink-secondary hover:bg-surface-muted hover:text-navy-900"
+                  }`}
+                >
+                  Reports
+                </Link>
               </>
             )}
 
