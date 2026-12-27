@@ -37,3 +37,9 @@ Base URL prefix: `/api/v1`
 - `GET /api/v1/rules` — List all registered FWA rules, categories, thresholds, and versions.
 - `POST /api/v1/claims/<id>/evaluate` — Execute enabled rules on a claim (Admin or assigned Investigator); prevents duplicate signals on unchanged claim data (`reused_existing`), preserves assessment history, and logs `claim.rule_evaluated`.
 - `GET /api/v1/claims/<id>/risk-assessment` — Retrieve latest `RiskAssessment`, `DetectionSignal`s, and `history_count`.
+
+## 6. Machine Learning & Anomaly Detection (`/api/v1/ml`, `/api/v1/claims/<id>/anomaly-*`)
+- `GET /api/v1/ml/models` — List registered Isolation Forest models, versions, and training stats.
+- `POST /api/v1/ml/models/train` — Admin-only (`admin:config:manage`) controlled training of Isolation Forest; persists artifact under `data/models/` with SHA-256 checksum and logs `ml_model.trained`.
+- `POST /api/v1/claims/<id>/anomaly-evaluate` — Run Isolation Forest + SHAP evaluation on a claim (Admin or assigned Investigator); preserves existing rule signals and logs `claim.anomaly_evaluated`.
+- `GET /api/v1/claims/<id>/anomaly-assessment` — Retrieve latest ML anomaly score, classification, model version, and top contributing features.

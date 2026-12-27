@@ -348,4 +348,102 @@ describe("ClaimsListPage & ClaimDetailsPage", () => {
       screen.getByText("Unusually High Hospitalization Charges")
     ).toBeInTheDocument();
   });
+
+  it("triggers ML anomaly evaluation and renders SHAP feature contributions", async () => {
+    window.sessionStorage.setItem("truclaim_session_token", "admin-jwt");
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      if (url.endsWith("/auth/me")) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ status: "ok", user: ADMIN_USER }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          })
+        );
+      }
+      if (url.includes("/claims/metadata")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              status: "ok",
+              hospitals: [],
+              providers: [],
+              patients: [],
+              policies: [],
+              investigators: [],
+              statuses: ["submitted", "under_review", "flagged"]
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          )
+        );
+      }
+      if (url.endsWith("/claims/42/anomaly-evaluate") && init?.method === "POST") {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              status: "ok",
+              anomaly_assessment: {
+                signal_id: 701,
+                engine_type: "anomaly",
+                anomaly_score: 82.4,
+                raw_decision_score: -0.19,
+                anomaly_classification: "Highly Anomalous",
+                severity: "High",
+                model_name: "inpatient_isolation_forest",
+                model_version: "v20261227",
+                feature_schema_version: "1.0.0",
+                explanation_method: "SHAP TreeExplainer",
+                explanation_summary:
+                  "Isolation Forest classified this claim as 'Highly Anomalous'.",
+                limitations_note:
+                  "Unsupervised anomaly scores measure statistical deviation and do not represent fraud probability.",
+                top_contributing_features: [
+                  {
+                    feature: "total_billed_amount",
+                    description: "Total billed hospitalization amount (USD).",
+                    observed_value: 95000,
+                    contribution: 0.1842
+                  }
+                ],
+                evaluated_at: "2026-10-02T12:00:00Z"
+              }
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          )
+        );
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ status: "ok", claim: SAMPLE_CLAIM_DETAIL }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+    });
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={["/claims/42"]}>
+          <Routes>
+            <Route path="/claims/:claimId" element={<ClaimDetailsPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Run ML Anomaly Check" })
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Run ML Anomaly Check" })
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("13. ML Anomaly Assessment")).toBeInTheDocument();
+    });
+    expect(screen.getByText("Highly Anomalous")).toBeInTheDocument();
+    expect(screen.getByText("total_billed_amount")).toBeInTheDocument();
+  });
 });

@@ -19,6 +19,7 @@ import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../services/api";
 import {
   assignClaimInvestigator,
+  evaluateClaimAnomaly,
   evaluateClaimRules,
   fetchClaimDetails,
   fetchClaimsMetadata,
@@ -69,6 +70,10 @@ export function ClaimDetailsPage() {
   // Rule evaluation controls
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [evalError, setEvalError] = useState<string | null>(null);
+
+  // ML Anomaly evaluation controls
+  const [isEvaluatingAnomaly, setIsEvaluatingAnomaly] = useState(false);
+  const [anomalyError, setAnomalyError] = useState<string | null>(null);
 
   const loadDetails = useCallback(async () => {
     if (!token || Number.isNaN(numericId)) return;
@@ -183,6 +188,25 @@ export function ClaimDetailsPage() {
     }
   };
 
+  const handleRunAnomalyEvaluation = async () => {
+    if (!token || !claim) return;
+    setAnomalyError(null);
+    setIsEvaluatingAnomaly(true);
+    try {
+      const res = await evaluateClaimAnomaly(token, claim.id);
+      setClaim({
+        ...claim,
+        anomaly_assessment: res.anomaly_assessment
+      });
+    } catch (err) {
+      setAnomalyError(
+        err instanceof ApiError ? err.message : "ML anomaly evaluation failed."
+      );
+    } finally {
+      setIsEvaluatingAnomaly(false);
+    }
+  };
+
   const canEdit = hasPermission(Permission.CLAIMS_EDIT);
   const canAssign = hasPermission(Permission.CLAIMS_ASSIGN);
   const canUpdateStatus = hasPermission(Permission.CLAIMS_STATUS_UPDATE);
@@ -230,6 +254,13 @@ export function ClaimDetailsPage() {
               onClick={() => void handleRunRuleEvaluation()}
             >
               Run Rule Evaluation
+            </Button>
+            <Button
+              variant="secondary"
+              loading={isEvaluatingAnomaly}
+              onClick={() => void handleRunAnomalyEvaluation()}
+            >
+              Run ML Anomaly Check
             </Button>
             {canEdit && (
               <Button variant="gold" onClick={() => setEditOpen(true)}>
@@ -571,6 +602,73 @@ export function ClaimDetailsPage() {
               </li>
             ))}
           </ul>
+        </Card>
+      )}
+
+      {anomalyError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-status-danger-border bg-status-danger-bg p-4 text-sm text-status-danger"
+        >
+          {anomalyError}
+        </div>
+      )}
+
+      {/* 13. ML Anomaly Assessment (Isolation Forest + SHAP) */}
+      {claim.anomaly_assessment && (
+        <Card className="space-y-4">
+          <SectionHeader
+            title="13. ML Anomaly Assessment"
+            description={
+              claim.anomaly_assessment.evaluated_at
+                ? `Evaluated: ${claim.anomaly_assessment.evaluated_at.slice(0, 19).replace("T", " ")} UTC • Model: ${claim.anomaly_assessment.model_version ?? "unknown"} (${claim.anomaly_assessment.explanation_method ?? "SHAP"})`
+                : "Isolation Forest unsupervised anomaly assessment"
+            }
+          />
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <Badge variant={riskBadgeVariant(claim.anomaly_assessment.severity)}>
+              {claim.anomaly_assessment.anomaly_classification}
+            </Badge>
+            <span>
+              Anomaly Score:{" "}
+              <strong>{claim.anomaly_assessment.anomaly_score.toFixed(2)}</strong> / 100
+            </span>
+          </div>
+          <p className="text-sm text-ink-secondary">
+            {claim.anomaly_assessment.explanation_summary}
+          </p>
+          {claim.anomaly_assessment.top_contributing_features.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="border-b border-line-subtle text-xs uppercase text-ink-muted">
+                  <tr>
+                    <th className="py-2 pr-4">Feature</th>
+                    <th className="py-2 pr-4">Observed Value</th>
+                    <th className="py-2">SHAP Contribution</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line-subtle">
+                  {claim.anomaly_assessment.top_contributing_features.map((feat) => (
+                    <tr key={feat.feature}>
+                      <td className="py-2 pr-4">
+                        <span className="font-medium text-navy-900">{feat.feature}</span>
+                        <span className="block text-xs text-ink-muted">{feat.description}</span>
+                      </td>
+                      <td className="py-2 pr-4 text-ink-secondary">{feat.observed_value}</td>
+                      <td className="py-2 font-medium text-navy-900">
+                        {feat.contribution > 0 ? `+${feat.contribution}` : feat.contribution}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {claim.anomaly_assessment.limitations_note && (
+            <p className="rounded-lg border border-line-subtle bg-surface-muted px-3.5 py-2.5 text-xs text-ink-secondary">
+              {claim.anomaly_assessment.limitations_note}
+            </p>
+          )}
         </Card>
       )}
 

@@ -4,6 +4,12 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 11 — Machine Learning & Anomaly Detection
+- Implemented PII-free, leakage-free feature engineering (`backend/app/engines/anomaly/features.py`, `FEATURE_SCHEMA_VERSION = "1.0.0"`).
+- Implemented reproducible Isolation Forest training, SHA-256 verified artifact persistence (`data/models/`), `MLModelRegistry` versioning, and SHAP `TreeExplainer` explanations (`model.py`, `anomaly_service.py`).
+- Added `/api/v1/ml/models`, `/api/v1/ml/models/train`, `/api/v1/claims/<id>/anomaly-evaluate`, and `/api/v1/claims/<id>/anomaly-assessment` + Claim Details ML Anomaly Assessment UI.
+- Added [ML_ANOMALY_DETECTION.md](./ML_ANOMALY_DETECTION.md), [FEATURE_ENGINEERING.md](./FEATURE_ENGINEERING.md), and [MODEL_TRAINING_AND_EVALUATION.md](./MODEL_TRAINING_AND_EVALUATION.md).
+
 ### Phase 10 — Rule-Based FWA Detection Engine
 - Implemented extensible `RuleRegistry` and 10 hospitalization FWA rules across Billing, Hospitalization, Provider, and Data Inconsistency categories (`backend/app/engines/rules/`).
 - Implemented `detection_service.py` with SHA-256 fingerprint duplicate-signal prevention, assessment history preservation, explainable risk aggregation, and audit logging.

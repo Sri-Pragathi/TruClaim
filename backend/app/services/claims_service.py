@@ -468,9 +468,33 @@ def get_claim_details(*, claim_id: int, user: User) -> dict[str, Any]:
                         ),
                     }
                     for sig in latest_risk.signals
+                    if sig.engine_type == "rule"
                 ]
                 if latest_risk
                 else []
+            ),
+            "anomaly_assessment": (
+                next(
+                    (
+                        {
+                            "signal_id": sig.id,
+                            "engine_type": sig.engine_type,
+                            "severity": sig.severity,
+                            "explanation_summary": sig.explanation,
+                            "evaluated_at": sig.created_at.isoformat() if sig.created_at else None,
+                            **(
+                                json.loads(sig.evidence_ref_json)
+                                if sig.evidence_ref_json
+                                else {}
+                            ),
+                        }
+                        for sig in latest_risk.signals
+                        if sig.engine_type == "anomaly"
+                    ),
+                    None,
+                )
+                if latest_risk
+                else None
             ),
         }
     }

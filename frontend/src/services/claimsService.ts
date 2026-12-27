@@ -1,5 +1,6 @@
 import { requestJson } from "./api";
 import type {
+  ClaimAnomalyResponse,
   ClaimDetailsResponse,
   ClaimEvaluationResponse,
   ClaimsListQuery,
@@ -95,6 +96,16 @@ export function evaluateClaimRules(
   claimId: number
 ): Promise<ClaimEvaluationResponse> {
   return requestJson<ClaimEvaluationResponse>(`/claims/${claimId}/evaluate`, {
+    method: "POST",
+    token
+  });
+}
+
+export function evaluateClaimAnomaly(
+  token: string,
+  claimId: number
+): Promise<ClaimAnomalyResponse> {
+  return requestJson<ClaimAnomalyResponse>(`/claims/${claimId}/anomaly-evaluate`, {
     method: "POST",
     token
   });

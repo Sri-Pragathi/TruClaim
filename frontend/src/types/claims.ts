@@ -162,6 +162,36 @@ export interface ClaimDetails {
     rule_version?: string;
     created_at?: string | null;
   }>;
+  anomaly_assessment?: AnomalyAssessment | null;
+}
+
+export interface AnomalyFeatureContribution {
+  feature: string;
+  description: string;
+  observed_value: number;
+  contribution: number;
+}
+
+export interface AnomalyAssessment {
+  signal_id: number;
+  engine_type: string;
+  anomaly_score: number;
+  raw_decision_score: number | null;
+  anomaly_classification: string;
+  severity: RiskCategory;
+  model_name: string | null;
+  model_version: string | null;
+  feature_schema_version: string | null;
+  explanation_method: string | null;
+  explanation_summary: string;
+  limitations_note: string | null;
+  top_contributing_features: AnomalyFeatureContribution[];
+  evaluated_at: string | null;
+}
+
+export interface ClaimAnomalyResponse {
+  status: string;
+  anomaly_assessment: AnomalyAssessment | null;
 }
 
 export interface ClaimEvaluationResponse {
