@@ -4,6 +4,12 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 15 — Investigation Workflow & Evidence Management
+- Extended `Investigation`, `InvestigationAssignment`, `EvidenceRecord`, `InvestigationFinding`, `InvestigationNote`, and `InvestigationActivity` (`f6b529a9e8ad`) with full lifecycle transitions, due dates/overdue tracking, SHA-256 evidence versioning, finding review dispositions, and immutable note revisions.
+- Implemented `investigation_service.py`, `notification_service.py`, `/api/v1/investigations/*`, `/api/v1/notifications/*`, structured JSON reporting, and `PyMuPDF` PDF report export.
+- Built `InvestigationsListPage` (`/investigations`) and `InvestigationDetailPage` (`/investigations/:invId`) integrated into `BaseLayout`.
+- Added [INVESTIGATION_WORKFLOW.md](./INVESTIGATION_WORKFLOW.md), [EVIDENCE_MANAGEMENT.md](./EVIDENCE_MANAGEMENT.md), [INVESTIGATION_FINDINGS.md](./INVESTIGATION_FINDINGS.md), and [INVESTIGATION_REPORTING.md](./INVESTIGATION_REPORTING.md).
+
 ### Phase 14 — AI Investigation Copilot
 - Implemented claim-scoped evidence retrieval, PII privacy gating, prompt-injection defense, and citation validation (`backend/app/services/copilot_grounding.py`, `copilot_service.py`, `copilot_schemas.py`).
 - Extended `GeminiProvider` with `generate_copilot_response` enforcing `Verified Facts`, `AI-Generated Hypotheses`, and `Recommendations` separation.

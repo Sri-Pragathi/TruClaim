@@ -12,7 +12,9 @@ from app.api.detection import detection_bp
 from app.api.documents import documents_bp
 from app.api.graph import graph_bp
 from app.api.health import health_bp
+from app.api.investigations import investigations_bp
 from app.api.investigator_dashboard import investigator_dashboard_bp
+from app.api.notifications import notifications_bp
 
 api_v1_bp = Blueprint("api_v1", __name__, url_prefix="/api/v1")
 api_v1_bp.register_blueprint(health_bp)
@@ -27,3 +29,5 @@ api_v1_bp.register_blueprint(anomaly_bp)
 api_v1_bp.register_blueprint(graph_bp)
 api_v1_bp.register_blueprint(documents_bp)
 api_v1_bp.register_blueprint(copilot_bp)
+api_v1_bp.register_blueprint(investigations_bp)
+api_v1_bp.register_blueprint(notifications_bp)

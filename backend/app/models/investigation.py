@@ -6,8 +6,11 @@ from sqlalchemy import CheckConstraint
 
 from app.extensions import db
 from app.models.base import (
+    EVIDENCE_STATUSES,
+    FINDING_STATUSES,
     INVESTIGATION_PRIORITIES,
     INVESTIGATION_STATUSES,
+    RISK_CATEGORIES,
     TimestampMixin,
     sql_in_list,
     utc_now,
@@ -46,6 +49,13 @@ class Investigation(TimestampMixin, db.Model):
     status = db.Column(db.String(32), nullable=False, default="open", index=True)
     priority = db.Column(db.String(32), nullable=False, default="medium")
     escalated_to_admin = db.Column(db.Boolean, nullable=False, default=False)
+    due_date = db.Column(db.DateTime(timezone=True), nullable=True, index=True)
+    completion_summary = db.Column(db.Text, nullable=True)
+    closed_by_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
     opened_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)
     closed_at = db.Column(db.DateTime(timezone=True), nullable=True)
 
@@ -102,6 +112,7 @@ class InvestigationAssignment(db.Model):
         nullable=True,
     )
     is_active = db.Column(db.Boolean, nullable=False, default=True)
+    reason = db.Column(db.Text, nullable=True)
     assigned_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)
     unassigned_at = db.Column(db.DateTime(timezone=True), nullable=True)
 
@@ -109,9 +120,15 @@ class InvestigationAssignment(db.Model):
 
 
 class EvidenceRecord(db.Model):
-    """Verified evidence item linked to an investigation (distinct from AI hypotheses)."""
+    """Evidence item linked to an investigation (distinct from AI hypotheses)."""
 
     __tablename__ = "evidence_records"
+    __table_args__ = (
+        CheckConstraint(
+            f"evidence_status IN ({sql_in_list(EVIDENCE_STATUSES)})",
+            name="ck_evidence_records_status_valid",
+        ),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     investigation_id = db.Column(
@@ -134,7 +151,27 @@ class EvidenceRecord(db.Model):
     title = db.Column(db.String(200), nullable=False)
     summary = db.Column(db.Text, nullable=False)
     source_reference = db.Column(db.String(255), nullable=True)
-    is_verified = db.Column(db.Boolean, nullable=False, default=True)
+    evidence_status = db.Column(
+        db.String(24), nullable=False, default="collected", index=True
+    )
+    sha256_hash = db.Column(db.String(64), nullable=True, index=True)
+    file_path = db.Column(db.String(512), nullable=True)
+    mime_type = db.Column(db.String(128), nullable=True)
+    file_size_bytes = db.Column(db.Integer, nullable=True)
+    version = db.Column(db.Integer, nullable=False, default=1)
+    parent_evidence_id = db.Column(
+        db.Integer,
+        db.ForeignKey("evidence_records.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    reviewed_by_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    reviewed_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    review_note = db.Column(db.Text, nullable=True)
+    is_verified = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)
 
     investigation = db.relationship("Investigation", back_populates="evidence_records")
@@ -144,6 +181,16 @@ class InvestigationFinding(TimestampMixin, db.Model):
     """Formal investigator finding and human-reviewed disposition."""
 
     __tablename__ = "investigation_findings"
+    __table_args__ = (
+        CheckConstraint(
+            f"severity IN ({sql_in_list(RISK_CATEGORIES)})",
+            name="ck_inv_findings_severity_valid",
+        ),
+        CheckConstraint(
+            f"finding_status IN ({sql_in_list(FINDING_STATUSES)})",
+            name="ck_inv_findings_status_valid",
+        ),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     investigation_id = db.Column(
@@ -157,9 +204,17 @@ class InvestigationFinding(TimestampMixin, db.Model):
         db.ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True,
     )
+    title = db.Column(db.String(200), nullable=False, default="Investigation Finding")
     finding_category = db.Column(db.String(64), nullable=False)
+    severity = db.Column(db.String(16), nullable=False, default="Medium")
     disposition = db.Column(db.String(64), nullable=False)
+    finding_status = db.Column(
+        db.String(24), nullable=False, default="draft", index=True
+    )
     rationale = db.Column(db.Text, nullable=False)
+    supporting_evidence_ids_json = db.Column(db.Text, nullable=True)
+    related_signal_ids_json = db.Column(db.Text, nullable=True)
+    review_reason = db.Column(db.Text, nullable=True)
     approved_by_id = db.Column(
         db.Integer,
         db.ForeignKey("users.id", ondelete="SET NULL"),
@@ -171,7 +226,7 @@ class InvestigationFinding(TimestampMixin, db.Model):
 
 
 class InvestigationNote(TimestampMixin, db.Model):
-    """Investigator working note attached to an investigation."""
+    """Investigator working note attached to an investigation (supports immutable revisions)."""
 
     __tablename__ = "investigation_notes"
 
@@ -189,12 +244,19 @@ class InvestigationNote(TimestampMixin, db.Model):
     )
     note_type = db.Column(db.String(32), nullable=False, default="general")
     content = db.Column(db.Text, nullable=False)
+    is_internal = db.Column(db.Boolean, nullable=False, default=True)
+    revision_number = db.Column(db.Integer, nullable=False, default=1)
+    parent_note_id = db.Column(
+        db.Integer,
+        db.ForeignKey("investigation_notes.id", ondelete="SET NULL"),
+        nullable=True,
+    )
 
     investigation = db.relationship("Investigation", back_populates="notes")
 
 
 class InvestigationActivity(db.Model):
-    """Chronological activity timeline entry for an investigation."""
+    """Immutable chronological activity timeline entry for an investigation."""
 
     __tablename__ = "investigation_activities"
 
@@ -213,6 +275,7 @@ class InvestigationActivity(db.Model):
     activity_type = db.Column(db.String(64), nullable=False)
     description = db.Column(db.Text, nullable=False)
     metadata_json = db.Column(db.Text, nullable=True)
+    is_system_generated = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)
 
     investigation = db.relationship("Investigation", back_populates="activities")

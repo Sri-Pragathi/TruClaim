@@ -67,3 +67,19 @@ Base URL prefix: `/api/v1`
 - `POST /api/v1/claims/<claim_id>/documents/compare` — Run cross-document inconsistency comparison.
 - `GET /api/v1/claims/<claim_id>/documents/inconsistencies` — List cross-document inconsistencies.
 - `POST /api/v1/claims/<claim_id>/documents/inconsistencies/<inc_id>/resolve` — Resolve or dismiss an inconsistency.
+
+## Phase 15 Investigation Workflow, Evidence & Notification Endpoints
+- `GET /api/v1/investigations` — Paginated, RBAC-scoped investigation queue (`status`, `priority`, `overdue_only`, `unassigned_only`, `search`).
+- `POST /api/v1/investigations` — Admin-only open investigation for a claim.
+- `GET /api/v1/investigations/workload` — Admin-only investigator workload distribution.
+- `GET /api/v1/investigations/<inv_id>` — Investigation detail (overview, assignments, evidence, findings, notes, timeline).
+- `POST /api/v1/investigations/<inv_id>/status` — Validated lifecycle status transition (requires `completion_summary` for `completed`/`closed`; Admin-only reopen).
+- `POST /api/v1/investigations/<inv_id>/assign` — Admin-only assignment/reassignment with reason and notification.
+- `POST /api/v1/investigations/<inv_id>/evidence` — Register evidence with optional file upload, SHA-256 deduplication, and versioning.
+- `GET /api/v1/investigations/<inv_id>/evidence/<ev_id>/file` — Authorized evidence file download.
+- `POST /api/v1/investigations/<inv_id>/evidence/<ev_id>/review` — Review evidence (`under_review`, `verified`, `rejected`).
+- `POST /api/v1/investigations/<inv_id>/findings` — Create finding linked to supporting evidence.
+- `POST /api/v1/investigations/<inv_id>/findings/<finding_id>/review` — Admin-only confirm/dismiss finding with required reason.
+- `POST /api/v1/investigations/<inv_id>/notes` — Add internal note or immutable revision.
+- `GET /api/v1/investigations/<inv_id>/report` and `/report/pdf` — Structured JSON report and PDF export.
+- `GET /api/v1/notifications` and `POST /api/v1/notifications/<notif_id>/read` — User-scoped notifications and read tracking.

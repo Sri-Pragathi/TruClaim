@@ -12,6 +12,8 @@ import { ClaimDetailsPage } from "./pages/ClaimDetailsPage";
 import { ClaimsListPage } from "./pages/ClaimsListPage";
 import { DesignSystemPage } from "./pages/DesignSystemPage";
 import { FoundationPage } from "./pages/FoundationPage";
+import { InvestigationDetailPage } from "./pages/InvestigationDetailPage";
+import { InvestigationsListPage } from "./pages/InvestigationsListPage";
 import { InvestigatorDashboardPage } from "./pages/InvestigatorDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NetworkExplorerPage } from "./pages/NetworkExplorerPage";
@@ -80,6 +82,26 @@ export function App() {
               <ProtectedRoute allowedRoles={["admin", "investigator"]}>
                 <BaseLayout>
                   <NetworkExplorerPage />
+                </BaseLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/investigations"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "investigator"]}>
+                <BaseLayout>
+                  <InvestigationsListPage />
+                </BaseLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/investigations/:invId"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "investigator"]}>
+                <BaseLayout>
+                  <InvestigationDetailPage />
                 </BaseLayout>
               </ProtectedRoute>
             }

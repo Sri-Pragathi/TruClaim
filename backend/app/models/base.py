@@ -29,11 +29,18 @@ DOCUMENT_PROCESSING_STATUSES = (
 
 INVESTIGATION_STATUSES = (
     "open",
+    "assigned",
     "in_progress",
+    "pending_evidence",
     "pending_review",
+    "under_review",
+    "completed",
     "escalated",
     "closed",
 )
+
+EVIDENCE_STATUSES = ("collected", "under_review", "verified", "rejected")
+FINDING_STATUSES = ("draft", "under_review", "confirmed", "dismissed")
 
 INVESTIGATION_PRIORITIES = ("low", "medium", "high", "critical")
 
