@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { IntelligenceConfigTab } from "./IntelligenceConfigTab";
 import {
   Badge,
   Button,
@@ -46,7 +47,7 @@ function healthVariant(
 
 export function SystemAdminPanel() {
   const { token } = useAuth();
-  const [tab, setTab] = useState<"health" | "rules" | "models" | "audit" | "settings">("health");
+  const [tab, setTab] = useState<"health" | "rules" | "models" | "intelligence" | "audit" | "settings">("health");
 
   const [health, setHealth] = useState<SystemHealthResponse | null>(null);
   const [rules, setRules] = useState<ManagedRuleItem[]>([]);
@@ -126,7 +127,7 @@ export function SystemAdminPanel() {
           description="Monitor subsystem health, manage FWA rules & ML models, configure settings, and inspect immutable audit logs."
         />
         <div className="flex flex-wrap gap-1.5">
-          {(["health", "rules", "models", "audit", "settings"] as const).map((t) => (
+          {(["health", "rules", "models", "intelligence", "audit", "settings"] as const).map((t) => (
             <Button
               key={t}
               type="button"
@@ -140,6 +141,8 @@ export function SystemAdminPanel() {
                 ? "Rule Engine"
                 : t === "models"
                 ? "ML Registry"
+                : t === "intelligence"
+                ? "Unified Scoring"
                 : t === "audit"
                 ? "Audit Intelligence"
                 : "Configuration"}
@@ -373,6 +376,8 @@ export function SystemAdminPanel() {
               </div>
             </Card>
           )}
+
+          {tab === "intelligence" && <IntelligenceConfigTab />}
 
           {tab === "settings" && (
             <Card className="space-y-4">

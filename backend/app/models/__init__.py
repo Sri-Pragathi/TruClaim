@@ -60,6 +60,10 @@ from app.models.reporting import (
 )
 from app.models.revoked_token import RevokedToken
 from app.models.system_probe import SystemProbe
+from app.models.unified_intelligence import (
+    IntelligenceConfig,
+    UnifiedIntelligenceAssessment,
+)
 from app.models.user import VALID_ROLES, User
 
 __all__ = [
@@ -87,6 +91,7 @@ __all__ = [
     "HealthcareProvider",
     "Hospital",
     "HospitalizationClaim",
+    "IntelligenceConfig",
     "INVESTIGATION_PRIORITIES",
     "INVESTIGATION_STATUSES",
     "InsurancePolicy",
@@ -109,6 +114,7 @@ __all__ = [
     "SIGNAL_ENGINE_TYPES",
     "SystemProbe",
     "SystemSetting",
+    "UnifiedIntelligenceAssessment",
     "User",
     "VALID_ROLES",
 ]

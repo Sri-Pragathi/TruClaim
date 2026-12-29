@@ -4,6 +4,13 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 20 — Advanced Fraud Intelligence, Explainability & Investigation Decision Support
+- Added `IntelligenceConfig` and append-only `UnifiedIntelligenceAssessment` models (`14ce0b834e0b`) for versioned multi-engine risk orchestration.
+- Implemented `unified_intelligence_service.py` and `/api/v1/claims/<id>/intelligence/*` + `/api/v1/admin/intelligence/config*` endpoints combining Rules, ML Anomaly, Graph, Document OCR, Data Validation, and Investigation History with missing-engine exclusion, overlap dampening, factor ranking, and version comparison.
+- Extended `GeminiProvider` with `generate_unified_risk_explanation` enforcing `Verified Facts`, `AI-Generated Hypotheses`, and `Recommendations` separation with deterministic fallback.
+- Built `UnifiedIntelligenceSection` inside `ClaimDetailsPage` and `IntelligenceConfigTab` ("Unified Scoring") inside `SystemAdminPanel`.
+- Added [UNIFIED_FRAUD_INTELLIGENCE.md](./UNIFIED_FRAUD_INTELLIGENCE.md).
+
 ### Phase 19 — Notifications, Alerts & Real-Time Intelligence
 - Extended `Notification` model (`6e5625be8433`) with `investigation_id`, `severity` (`Critical`, `High`, `Medium`, `Low`, `Informational`), `target_url`, `dedup_key`, and `is_dismissed`.
 - Implemented centralized deduplicated event engine (`notification_service.py`) hooked into `detection_service.py` (High/Critical risk alerts with Low/Medium noise suppression), `document_service.py` (cross-document inconsistencies), and `graph_service.py` (High/Critical graph leads).

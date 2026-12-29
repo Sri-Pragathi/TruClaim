@@ -222,3 +222,19 @@ class GeminiProvider:
                 "Gemini Copilot response failed structured schema validation.",
                 status_code=502,
             ) from exc
+
+    def generate_unified_risk_explanation(
+        self,
+        *,
+        grounded_assessment_json: str,
+    ) -> CopilotStructuredResponse:
+        """Generate an explainable risk narrative strictly grounded in unified evidence."""
+        return self.generate_copilot_response(
+            claim_evidence_json=grounded_assessment_json,
+            conversation_history=[],
+            user_question=(
+                "Provide a concise executive risk explanation for this unified claim assessment. "
+                "Separate Verified Facts (with exact citations), AI-Generated Hypotheses (uncertain leads), "
+                "and Recommendations (advisory next steps). Never invent evidence or declare fraud."
+            ),
+        )

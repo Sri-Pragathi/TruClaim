@@ -111,3 +111,11 @@ Base URL prefix: `/api/v1`
 - `POST /api/v1/notifications/read-all` — Mark all unread, non-dismissed notifications for the current user as read.
 - `POST /api/v1/notifications/<id>/dismiss` — Soft-dismiss a notification owned by the current user.
 - `GET /api/v1/notifications/stream` — Authenticated user-scoped SSE (`text/event-stream`) notification snapshot stream.
+
+## Phase 20 Unified Fraud Intelligence & Explainability Endpoints
+- `POST /api/v1/claims/<claim_id>/intelligence/assess` — Generate a versioned consolidated intelligence assessment (supports `use_ai` for grounded Gemini narrative).
+- `GET /api/v1/claims/<claim_id>/intelligence/latest` — Retrieve the latest unified assessment for an authorized claim.
+- `GET /api/v1/claims/<claim_id>/intelligence/history` — List all historical unified assessments for an authorized claim.
+- `GET /api/v1/claims/<claim_id>/intelligence/compare?v1=<int>&v2=<int>` — Compare two assessment versions (score delta, category change, newly detected & resolved factors).
+- `GET/PUT /api/v1/admin/intelligence/config` — Admin-only retrieval and versioned update of aggregation weights, thresholds, and engine statistics.
+- `POST /api/v1/admin/intelligence/config/rollback` — Admin-only rollback to a prior `IntelligenceConfig` version.

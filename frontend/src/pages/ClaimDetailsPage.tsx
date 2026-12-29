@@ -4,6 +4,7 @@ import { Permission } from "../auth/permissions";
 import { ClaimFormModal } from "../components/claims/ClaimFormModal";
 import { FloatingCopilotAssistant } from "../components/copilot/FloatingCopilotAssistant";
 import { DocumentIntelligencePanel } from "../components/documents/DocumentIntelligencePanel";
+import { UnifiedIntelligenceSection } from "../components/intelligence/UnifiedIntelligenceSection";
 import { PageTransition } from "../components/motion";
 import {
   Badge,
@@ -661,6 +662,11 @@ export function ClaimDetailsPage() {
           )}
         </Card>
       )}
+
+      <UnifiedIntelligenceSection
+        claimId={claim.id}
+        investigationId={claim.investigation_assignment?.investigation_id}
+      />
 
       <ClaimFormModal
         isOpen={editOpen}
