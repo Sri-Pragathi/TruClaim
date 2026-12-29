@@ -129,3 +129,10 @@ Base URL prefix: `/api/v1`
 - `POST /api/v1/investigations/<inv_id>/case-risk/assess` — Generate versioned case-level risk assessment.
 - `POST /api/v1/investigations/<inv_id>/ai-summary` — Grounded AI case investigation summary (`Verified Facts`, `AI-Generated Hypotheses`, `Recommendations`).
 - `GET /api/v1/investigations/<inv_id>/case-report` and `.../export?format=pdf|csv|xlsx` — Consolidated case report JSON and secure PDF/CSV/XLSX exports.
+
+## Phase 22 Predictive Intelligence & Model Governance Endpoints
+- `GET /api/v1/predictive/dashboard` — Predictive risk trends, provider/hospital profiles, emerging patterns, prioritized queue, and (Admin-only) model governance.
+- `POST /api/v1/predictive/patterns/discover` — Discover and persist deduplicated emerging patterns across authorized claims.
+- `POST /api/v1/predictive/patterns/<pattern_id>/verify` — Verify or dismiss an emerging pattern with audit logging.
+- `POST /api/v1/predictive/narrative` — Grounded Gemini predictive narrative (`Verified Facts`, `AI-Generated Hypotheses`, `Recommendations`) with prompt-injection defense.
+- `GET /api/v1/predictive/admin/model-governance` — Admin-only ML model inventory, SHA-256 integrity, and historical anomaly drift indicators.

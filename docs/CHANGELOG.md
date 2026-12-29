@@ -4,6 +4,12 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 22 — Advanced AI Intelligence & Predictive Insights
+- Added `EmergingPattern` model (`c286b96045c0`) with `pattern_uid` deduplication and verification status.
+- Implemented `predictive_intelligence_service.py` and `/api/v1/predictive/*` endpoints for predictive risk & anomaly trends, provider/hospital behavioural profiles, emerging pattern discovery, transparent investigation prioritization, grounded AI predictive narratives, and Admin model governance/drift indicators.
+- Built `PredictiveIntelligencePanel` integrated into `AdminDashboardPage` (`ai-insights`) and `InvestigatorDashboardPage` (`overview`).
+- Added [PREDICTIVE_INTELLIGENCE.md](./PREDICTIVE_INTELLIGENCE.md).
+
 ### Phase 21 — Advanced Fraud Investigation, Case Intelligence & Evidence Correlation
 - Added `InvestigationCaseClaim`, `CaseObjective`, `EvidenceCorrelation`, and `CaseRiskAssessment` models (`094dd1110c9b`).
 - Implemented `case_intelligence_service.py` and `/api/v1/investigations/<inv_id>/*` endpoints for multi-claim case management, deduplicated cross-claim evidence correlation, Cytoscape.js relationship explorer, versioned case-level risk intelligence, grounded AI case summaries, and PDF/CSV/XLSX case reports.

@@ -17,6 +17,7 @@ from app.api.health import health_bp
 from app.api.investigations import investigations_bp
 from app.api.investigator_dashboard import investigator_dashboard_bp
 from app.api.notifications import notifications_bp
+from app.api.predictive_intelligence import predictive_intelligence_bp
 from app.api.reporting import reporting_bp
 from app.api.system_admin import system_admin_bp
 from app.api.unified_intelligence import unified_intelligence_bp
@@ -37,6 +38,7 @@ api_v1_bp.register_blueprint(copilot_bp)
 api_v1_bp.register_blueprint(investigations_bp)
 api_v1_bp.register_blueprint(case_intelligence_bp)
 api_v1_bp.register_blueprint(notifications_bp)
+api_v1_bp.register_blueprint(predictive_intelligence_bp)
 api_v1_bp.register_blueprint(analytics_bp)
 api_v1_bp.register_blueprint(reporting_bp)
 api_v1_bp.register_blueprint(system_admin_bp)

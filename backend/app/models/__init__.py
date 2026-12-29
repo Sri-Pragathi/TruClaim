@@ -58,6 +58,7 @@ from app.models.investigation import (
     InvestigationNote,
 )
 from app.models.notification import Notification
+from app.models.predictive_intelligence import EmergingPattern
 from app.models.reporting import (
     REPORT_CATEGORIES,
     REPORT_FORMATS,
@@ -90,6 +91,7 @@ __all__ = [
     "DocumentExtraction",
     "DocumentInconsistency",
     "DocumentPage",
+    "EmergingPattern",
     "EvidenceCorrelation",
     "EvidenceRecord",
     "ExtractedField",

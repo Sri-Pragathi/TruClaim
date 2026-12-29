@@ -7,6 +7,7 @@ import {
   RiskDistributionChart
 } from "../components/admin/AdminCharts";
 import { UnifiedIntelligenceSection } from "../components/analytics/UnifiedIntelligenceSection";
+import { PredictiveIntelligencePanel } from "../components/analytics/PredictiveIntelligencePanel";
 import { SystemAdminPanel } from "../components/admin/SystemAdminPanel";
 import { PageTransition, RevealCard } from "../components/motion";
 import {
@@ -258,7 +259,12 @@ export function AdminDashboardPage() {
           />
         );
       case "ai-insights":
-        return <DetectionOverviewChart data={dashboard?.detection_overview ?? []} />;
+        return (
+          <div className="space-y-6">
+            <DetectionOverviewChart data={dashboard?.detection_overview ?? []} />
+            <PredictiveIntelligencePanel />
+          </div>
+        );
       case "user-management":
         return (
           <Card className="space-y-4">

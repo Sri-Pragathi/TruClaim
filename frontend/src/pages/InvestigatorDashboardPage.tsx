@@ -5,6 +5,7 @@ import {
   InvestigationProgressChart
 } from "../components/investigator/InvestigatorCharts";
 import { InvestigatorPersonalAnalyticsSection } from "../components/analytics/InvestigatorPersonalAnalyticsSection";
+import { PredictiveIntelligencePanel } from "../components/analytics/PredictiveIntelligencePanel";
 import { PageTransition, RevealCard } from "../components/motion";
 import {
   Badge,
@@ -302,6 +303,8 @@ export function InvestigatorDashboardPage() {
           )}
         </Card>
       </div>
+
+      <PredictiveIntelligencePanel />
     </div>
   );
 
