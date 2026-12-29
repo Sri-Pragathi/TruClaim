@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { TruClaimBrand } from "../components/brand";
 import { NotificationBell } from "../components/notifications/NotificationBell";
+import { PWABanner, PWAControls } from "../components/pwa/PWABanner";
 import { Badge, Button } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 
@@ -114,6 +115,7 @@ export function BaseLayout({ children }: BaseLayoutProps) {
               </Link>
             )}
 
+            <PWAControls />
             {isAuthenticated && user ? (
               <div className="flex items-center gap-2 pl-2">
                 <NotificationBell />
@@ -145,6 +147,7 @@ export function BaseLayout({ children }: BaseLayoutProps) {
           </nav>
         </div>
       </header>
+      <PWABanner />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         {children}
       </main>

@@ -1,0 +1,32 @@
+{
+  "name": "TruClaim",
+  "short_name": "TruClaim",
+  "description": "Intelligence. Integrity. Trust. AI-powered Healthcare Insurance Fraud, Waste & Abuse Detection for hospitalization claims.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0f213a",
+  "background_color": "#f6f8fb",
+  "categories": ["business", "medical", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

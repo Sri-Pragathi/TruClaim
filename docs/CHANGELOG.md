@@ -4,6 +4,11 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### PWA Support — Installable Progressive Web App
+- Added `frontend/public/manifest.webmanifest`, PNG app icons (`192x192`, `512x512`, `512x512` maskable), and `frontend/public/offline.html` styled with TruClaim's Midnight Navy and Antique Gold tokens.
+- Implemented versioned app-shell Service Worker (`frontend/public/sw.js`) that never caches `/api/` or `Authorization`-bearing requests and cleans obsolete caches on activation.
+- Added `usePWA` (`frontend/src/hooks/usePWA.ts`), `PWAControls`, and `PWABanner` (`frontend/src/components/pwa/PWABanner.tsx`) integrated into `BaseLayout.tsx`, plus automated tests (`PWABanner.test.tsx`) and [PWA_IMPLEMENTATION.md](./PWA_IMPLEMENTATION.md).
+
 ### Phase 25 — Deployment Preparation & Final Release
 - Hardened `ProductionConfig` (`backend/app/config/settings.py`) with `SESSION_COOKIE_SECURE`, `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE`, `PREFERRED_URL_SCHEME`, `MAX_CONTENT_LENGTH`, and `RATE_LIMIT_ENABLED`, plus [backend/.env.production.example](../backend/.env.production.example).
 - Created platform-independent container & SPA artifacts: [backend/Dockerfile](../backend/Dockerfile), [frontend/Dockerfile](../frontend/Dockerfile), [frontend/nginx.conf](../frontend/nginx.conf), [docker-compose.yml](../docker-compose.yml), and [.dockerignore](../.dockerignore).
