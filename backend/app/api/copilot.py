@@ -5,6 +5,7 @@ from __future__ import annotations
 from flask import Blueprint, g, jsonify, request
 
 from app.auth.rbac import require_auth
+from app.utils.rate_limiter import rate_limit
 from app.services.copilot_service import (
     CopilotServiceError,
     archive_conversation,
@@ -78,6 +79,7 @@ def copilot_conversation_delete(claim_id: int, conv_id: int):
 
 @copilot_bp.post("/claims/<int:claim_id>/copilot/conversations/<int:conv_id>/messages")
 @require_auth
+@rate_limit(limit=20, window_seconds=60, scope="copilot_message")
 def copilot_message_send(claim_id: int, conv_id: int):
     user, err = _require_copilot_role()
     if err:
@@ -104,6 +106,7 @@ def copilot_suggestions(claim_id: int):
 
 @copilot_bp.post("/claims/<int:claim_id>/copilot/summary")
 @require_auth
+@rate_limit(limit=15, window_seconds=60, scope="copilot_summary")
 def copilot_summary(claim_id: int):
     user, err = _require_copilot_role()
     if err:

@@ -136,3 +136,7 @@ Base URL prefix: `/api/v1`
 - `POST /api/v1/predictive/patterns/<pattern_id>/verify` — Verify or dismiss an emerging pattern with audit logging.
 - `POST /api/v1/predictive/narrative` — Grounded Gemini predictive narrative (`Verified Facts`, `AI-Generated Hypotheses`, `Recommendations`) with prompt-injection defense.
 - `GET /api/v1/predictive/admin/model-governance` — Admin-only ML model inventory, SHA-256 integrity, and historical anomaly drift indicators.
+
+## Security Headers & Rate Limiting (Phase 23)
+- Sensitive endpoints (`/auth/login`, `/auth/register`, document upload/OCR/extract, Copilot, report generation, graph analysis, ML training, Admin rule updates) enforce sliding-window rate limits returning HTTP `429` with `Retry-After`.
+- All API responses include `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`, and `Cache-Control: no-store` (except SSE).

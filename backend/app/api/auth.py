@@ -15,6 +15,7 @@ from app.auth.security import (
 )
 from app.extensions import db
 from app.models import RevokedToken, User
+from app.utils.rate_limiter import rate_limit
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
@@ -22,6 +23,7 @@ EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 @auth_bp.post("/register")
+@rate_limit(limit=10, window_seconds=60, scope="auth_register")
 def register() -> tuple[Response, int]:
     """Register a new Investigator account (public registration never grants Admin)."""
     data = request.get_json(silent=True)
@@ -96,6 +98,7 @@ def register() -> tuple[Response, int]:
 
 
 @auth_bp.post("/login")
+@rate_limit(limit=15, window_seconds=60, scope="auth_login")
 def login() -> tuple[Response, int]:
     """Authenticate an existing user and issue a JWT access token."""
     data = request.get_json(silent=True)

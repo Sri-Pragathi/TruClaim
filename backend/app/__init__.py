@@ -45,6 +45,19 @@ def create_app(
     flask_app.register_blueprint(api_v1_bp)
     register_error_handlers(flask_app)
 
+    @flask_app.after_request
+    def _apply_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault(
+            "Permissions-Policy", "geolocation=(), microphone=(), camera=()"
+        )
+        response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+        if response.mimetype != "text/event-stream":
+            response.headers.setdefault("Cache-Control", "no-store")
+        return response
+
     flask_app.logger.info(
         "TruClaim API initialized (env=%s, api_version=%s)",
         flask_app.config.get("ENV_NAME"),

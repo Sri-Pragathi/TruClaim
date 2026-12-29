@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import CheckConstraint
+from sqlalchemy import CheckConstraint, Index
 
 from app.extensions import db
 from app.models.base import NOTIFICATION_SEVERITIES, sql_in_list, utc_now
@@ -16,6 +16,12 @@ class Notification(db.Model):
         CheckConstraint(
             f"severity IN ({sql_in_list(NOTIFICATION_SEVERITIES)})",
             name="ck_notifications_severity_valid",
+        ),
+        Index(
+            "ix_notifications_recipient_dismiss_read",
+            "recipient_id",
+            "is_dismissed",
+            "is_read",
         ),
     )
 

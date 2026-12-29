@@ -6,6 +6,7 @@ import json
 from flask import Blueprint, g, jsonify, request, send_file
 
 from app.auth.rbac import require_auth
+from app.utils.rate_limiter import rate_limit
 from app.extensions import db
 from app.models import ReportTemplate
 from app.models.reporting import REPORT_CATEGORIES
@@ -74,6 +75,7 @@ def reports_preview():
 
 @reporting_bp.post("/generate")
 @require_auth
+@rate_limit(limit=15, window_seconds=60, scope="report_generate")
 def reports_generate():
     user, err = _require_reporting_role()
     if err:

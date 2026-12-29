@@ -1,31 +1,67 @@
+import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import {
   AdminRoute,
   InvestigatorRoute,
   ProtectedRoute
 } from "./components/auth/ProtectedRoute";
+import { LoadingSpinner } from "./components/ui";
 import { AuthProvider } from "./context/AuthContext";
 import { BaseLayout } from "./layouts/BaseLayout";
 import { AccessDeniedPage } from "./pages/AccessDeniedPage";
-import { AdminDashboardPage } from "./pages/AdminDashboardPage";
-import { ClaimDetailsPage } from "./pages/ClaimDetailsPage";
-import { ClaimsListPage } from "./pages/ClaimsListPage";
-import { DesignSystemPage } from "./pages/DesignSystemPage";
 import { FoundationPage } from "./pages/FoundationPage";
-import { InvestigationDetailPage } from "./pages/InvestigationDetailPage";
-import { InvestigationsListPage } from "./pages/InvestigationsListPage";
-import { InvestigatorDashboardPage } from "./pages/InvestigatorDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
-import { NetworkExplorerPage } from "./pages/NetworkExplorerPage";
-import { NotificationsPage } from "./pages/NotificationsPage";
 import { RegisterPage } from "./pages/RegisterPage";
-import { ReportingCentrePage } from "./pages/ReportingCentrePage";
+
+const AdminDashboardPage = lazy(() =>
+  import("./pages/AdminDashboardPage").then((m) => ({ default: m.AdminDashboardPage }))
+);
+const ClaimDetailsPage = lazy(() =>
+  import("./pages/ClaimDetailsPage").then((m) => ({ default: m.ClaimDetailsPage }))
+);
+const ClaimsListPage = lazy(() =>
+  import("./pages/ClaimsListPage").then((m) => ({ default: m.ClaimsListPage }))
+);
+const DesignSystemPage = lazy(() =>
+  import("./pages/DesignSystemPage").then((m) => ({ default: m.DesignSystemPage }))
+);
+const InvestigationDetailPage = lazy(() =>
+  import("./pages/InvestigationDetailPage").then((m) => ({
+    default: m.InvestigationDetailPage
+  }))
+);
+const InvestigationsListPage = lazy(() =>
+  import("./pages/InvestigationsListPage").then((m) => ({
+    default: m.InvestigationsListPage
+  }))
+);
+const InvestigatorDashboardPage = lazy(() =>
+  import("./pages/InvestigatorDashboardPage").then((m) => ({
+    default: m.InvestigatorDashboardPage
+  }))
+);
+const NetworkExplorerPage = lazy(() =>
+  import("./pages/NetworkExplorerPage").then((m) => ({ default: m.NetworkExplorerPage }))
+);
+const NotificationsPage = lazy(() =>
+  import("./pages/NotificationsPage").then((m) => ({ default: m.NotificationsPage }))
+);
+const ReportingCentrePage = lazy(() =>
+  import("./pages/ReportingCentrePage").then((m) => ({ default: m.ReportingCentrePage }))
+);
 
 export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-surface-canvas">
+              <LoadingSpinner label="Loading TruClaim workspace..." />
+            </div>
+          }
+        >
+          <Routes>
           <Route
             path="/"
             element={
@@ -132,7 +168,8 @@ export function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </AuthProvider>
   );

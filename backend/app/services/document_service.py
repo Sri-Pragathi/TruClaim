@@ -48,6 +48,35 @@ ALLOWED_MIME_TYPES = {
 }
 
 
+ALLOWED_MIME_BY_EXTENSION = {
+    ".pdf": "application/pdf",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+}
+
+
+def _validate_file_signature(raw_bytes: bytes, ext: str, mime_type: str) -> None:
+    """Verify MIME matches extension and file header matches known magic-byte signatures."""
+    expected_mime = ALLOWED_MIME_BY_EXTENSION.get(ext)
+    if expected_mime != mime_type:
+        raise DocumentServiceError(
+            f"MIME type '{mime_type}' does not match extension '{ext}'.",
+            400,
+        )
+    if ext == ".pdf" and not raw_bytes.startswith(b"%PDF-"):
+        raise DocumentServiceError("File signature does not match PDF format.", 400)
+    if ext == ".png" and not raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise DocumentServiceError("File signature does not match PNG format.", 400)
+    if ext in (".jpg", ".jpeg") and not raw_bytes.startswith(b"\xff\xd8\xff"):
+        raise DocumentServiceError("File signature does not match JPEG format.", 400)
+    if ext == ".webp" and not (
+        len(raw_bytes) >= 12 and raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP"
+    ):
+        raise DocumentServiceError("File signature does not match WEBP format.", 400)
+
+
 class DocumentServiceError(Exception):
     """Domain error for document intelligence operations."""
 
@@ -110,12 +139,19 @@ def _serialize_field(field: ExtractedField) -> dict[str, Any]:
     }
 
 
-def _serialize_document(doc: ClaimDocument, *, include_details: bool = False) -> dict[str, Any]:
-    latest_extraction = (
-        DocumentExtraction.query.filter_by(document_id=doc.id)
-        .order_by(DocumentExtraction.id.desc())
-        .first()
-    )
+def _serialize_document(
+    doc: ClaimDocument,
+    *,
+    include_details: bool = False,
+    latest_extraction: DocumentExtraction | None = None,
+    extraction_preloaded: bool = False,
+) -> dict[str, Any]:
+    if not extraction_preloaded:
+        latest_extraction = (
+            DocumentExtraction.query.filter_by(document_id=doc.id)
+            .order_by(DocumentExtraction.id.desc())
+            .first()
+        )
     payload: dict[str, Any] = {
         "id": doc.id,
         "claim_id": doc.claim_id,
@@ -204,8 +240,24 @@ def list_claim_documents(
     ).order_by(ClaimDocument.created_at.desc(), ClaimDocument.id.desc())
     total = query.count()
     items = query.offset((page - 1) * per_page).limit(per_page).all()
+    doc_ids = [d.id for d in items]
+    ext_map: dict[int, DocumentExtraction] = {}
+    if doc_ids:
+        for ext in (
+            DocumentExtraction.query.filter(DocumentExtraction.document_id.in_(doc_ids))
+            .order_by(DocumentExtraction.document_id.asc(), DocumentExtraction.id.desc())
+            .all()
+        ):
+            ext_map.setdefault(ext.document_id, ext)
     return {
-        "items": [_serialize_document(doc) for doc in items],
+        "items": [
+            _serialize_document(
+                doc,
+                latest_extraction=ext_map.get(doc.id),
+                extraction_preloaded=True,
+            )
+            for doc in items
+        ],
         "pagination": {
             "page": page,
             "per_page": per_page,
@@ -257,6 +309,8 @@ def upload_claim_document(
         raise DocumentServiceError("Uploaded file is empty.", 400)
     if size_bytes > MAX_DOCUMENT_BYTES:
         raise DocumentServiceError("Uploaded file exceeds 10 MB limit.", 400)
+
+    _validate_file_signature(raw_bytes, ext, mime_type)
 
     sha256_hash = hashlib.sha256(raw_bytes).hexdigest()
     duplicate = ClaimDocument.query.filter_by(

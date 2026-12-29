@@ -48,3 +48,9 @@ Every phase must satisfy its testing requirements before its GitHub checkpoint:
 
 ### 2.3 Security & Audit Verification (Phase 19)
 - End-to-end RBAC penetration checks, file upload abuse tests, secret scanning (ensuring no committed credentials), and audit log completeness verification.
+
+## 5. Phase 23 Security Hardening Controls
+- **HTTP Security Headers:** All API responses include `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`, and `Cache-Control: no-store` (excluding SSE streams).
+- **Rate Limiting:** Configurable sliding-window rate limits return `429 Too Many Requests` with `Retry-After` on auth, document upload/OCR/extraction, Copilot, report generation, graph analysis, ML training, and Admin rule changes.
+- **Upload Signature Verification:** Uploads validate magic-byte file headers (`%PDF-`, PNG, JPEG, WEBP) and extension-to-MIME consistency before storage.
+- **Log Redaction:** `StructuredFormatter` scrubs `Bearer` tokens, `AIza...` keys, and inline secret assignments.

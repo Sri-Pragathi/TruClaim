@@ -4,6 +4,12 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 23 — Security Hardening & Performance Optimization
+- Added HTTP security headers (`backend/app/__init__.py`), defensive log secret redaction (`backend/app/utils/logging.py`), and sliding-window rate limiting (`backend/app/utils/rate_limiter.py`) across auth, document/OCR/Gemini, Copilot, reporting, graph, ML, and Admin rule endpoints.
+- Hardened document upload validation (`document_service.py`) with magic-byte signature verification (`%PDF-`, PNG, JPEG, WEBP) and strict extension-to-MIME consistency checks.
+- Added composite database indexes (`c2f66625c45b`), eliminated N+1 `DocumentExtraction` queries in `list_claim_documents`, and implemented `React.lazy` + `Suspense` route-level code splitting in `frontend/src/App.tsx`.
+- Added [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) and [PERFORMANCE_OPTIMIZATION.md](./PERFORMANCE_OPTIMIZATION.md).
+
 ### Phase 22 — Advanced AI Intelligence & Predictive Insights
 - Added `EmergingPattern` model (`c286b96045c0`) with `pattern_uid` deduplication and verification status.
 - Implemented `predictive_intelligence_service.py` and `/api/v1/predictive/*` endpoints for predictive risk & anomaly trends, provider/hospital behavioural profiles, emerging pattern discovery, transparent investigation prioritization, grounded AI predictive narratives, and Admin model governance/drift indicators.

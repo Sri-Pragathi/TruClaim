@@ -6,6 +6,7 @@ from flask import Blueprint, Response, g, jsonify, request
 
 from app.auth.permissions import Permission
 from app.auth.rbac import error_json, require_auth, require_permissions
+from app.utils.rate_limiter import rate_limit
 from app.services.anomaly_service import (
     evaluate_claim_anomaly,
     get_claim_anomaly_assessment,
@@ -36,6 +37,7 @@ def list_models_endpoint() -> tuple[Response, int]:
 
 @anomaly_bp.post("/ml/models/train")
 @require_permissions(Permission.ADMIN_CONFIG_MANAGE)
+@rate_limit(limit=5, window_seconds=60, scope="ml_model_train")
 def train_model_endpoint() -> tuple[Response, int]:
     """Admin-only controlled training of the Isolation Forest anomaly model."""
     data = request.get_json(silent=True) or {}

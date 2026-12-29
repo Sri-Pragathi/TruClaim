@@ -5,9 +5,23 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime, timezone
+import re
 from typing import Any
 
 from flask import Flask
+
+_SECRET_PATTERNS = (
+    (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9\-._~+/]+=*"), r"\1[REDACTED]"),
+    (re.compile(r"AIza[0-9A-Za-z\-_]{20,}"), "[REDACTED_API_KEY]"),
+    (re.compile(r"(?i)(password|secret_key|jwt_secret|api_key)\s*[=:]\s*\S+"), r"\1=[REDACTED]"),
+)
+
+
+def _redact_secrets(text: str) -> str:
+    cleaned = text
+    for pattern, repl in _SECRET_PATTERNS:
+        cleaned = pattern.sub(repl, cleaned)
+    return cleaned
 
 
 class StructuredFormatter(logging.Formatter):
@@ -18,7 +32,7 @@ class StructuredFormatter(logging.Formatter):
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": record.levelname,
             "logger": record.name,
-            "message": record.getMessage(),
+            "message": _redact_secrets(record.getMessage()),
         }
         if hasattr(record, "request_method"):
             payload["method"] = record.request_method

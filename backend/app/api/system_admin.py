@@ -7,6 +7,7 @@ from flask import Blueprint, g, jsonify, request, send_file
 
 from app.auth.permissions import Permission
 from app.auth.rbac import require_permissions
+from app.utils.rate_limiter import rate_limit
 from app.services.system_admin_service import (
     SystemAdminError,
     export_audit_logs_csv,
@@ -49,6 +50,7 @@ def admin_rules_list():
 
 @system_admin_bp.patch("/rules/<string:rule_id>")
 @require_permissions(Permission.ADMIN_CONFIG_MANAGE)
+@rate_limit(limit=20, window_seconds=60, scope="admin_rule_update")
 def admin_rule_update(rule_id: str):
     payload = request.get_json(silent=True) or {}
     try:
@@ -76,6 +78,7 @@ def admin_rule_history(rule_id: str):
 
 @system_admin_bp.post("/rules/<string:rule_id>/rollback")
 @require_permissions(Permission.ADMIN_CONFIG_MANAGE)
+@rate_limit(limit=10, window_seconds=60, scope="admin_rule_rollback")
 def admin_rule_rollback(rule_id: str):
     payload = request.get_json(silent=True) or {}
     try:

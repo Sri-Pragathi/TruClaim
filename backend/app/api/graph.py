@@ -6,6 +6,7 @@ from flask import Blueprint, g, jsonify, request
 
 from app.auth.permissions import Permission
 from app.auth.rbac import require_auth, require_permissions
+from app.utils.rate_limiter import rate_limit
 from app.engines.graph import GraphThresholds
 from app.services.graph_service import (
     GraphServiceError,
@@ -82,6 +83,7 @@ def graph_entity_detail(entity_type: str, entity_id: int):
 
 @graph_bp.post("/analyze")
 @require_permissions(Permission.ADMIN_CONFIG_MANAGE)
+@rate_limit(limit=10, window_seconds=60, scope="graph_analyze")
 def graph_run_analysis():
     actor = g.current_user
     payload = request.get_json(silent=True) or {}

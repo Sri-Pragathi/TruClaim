@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import CheckConstraint, UniqueConstraint
+from sqlalchemy import CheckConstraint, Index, UniqueConstraint
 
 from app.extensions import db
 from app.models.base import (
@@ -52,6 +52,11 @@ class RiskAssessment(db.Model):
         CheckConstraint(
             "model_confidence IS NULL OR (model_confidence >= 0 AND model_confidence <= 1)",
             name="ck_risk_assessments_confidence_range",
+        ),
+        Index(
+            "ix_risk_assessments_claim_assessed",
+            "claim_id",
+            "assessed_at",
         ),
     )
 

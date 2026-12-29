@@ -5,6 +5,7 @@ from __future__ import annotations
 from flask import Blueprint, g, jsonify, request, send_file
 
 from app.auth.rbac import require_auth
+from app.utils.rate_limiter import rate_limit
 from app.services.ai import GeminiProvider
 from app.services.document_service import (
     DocumentServiceError,
@@ -59,6 +60,7 @@ def claim_documents_list(claim_id: int):
 
 @documents_bp.post("/claims/<int:claim_id>/documents")
 @require_auth
+@rate_limit(limit=20, window_seconds=60, scope="document_upload")
 def claim_document_upload(claim_id: int):
     user, err = _require_claim_role()
     if err:
@@ -104,6 +106,7 @@ def claim_document_file(claim_id: int, doc_id: int):
 
 @documents_bp.post("/claims/<int:claim_id>/documents/<int:doc_id>/ocr")
 @require_auth
+@rate_limit(limit=15, window_seconds=60, scope="document_ocr")
 def claim_document_ocr(claim_id: int, doc_id: int):
     user, err = _require_claim_role()
     if err:
@@ -116,6 +119,7 @@ def claim_document_ocr(claim_id: int, doc_id: int):
 
 @documents_bp.post("/claims/<int:claim_id>/documents/<int:doc_id>/extract")
 @require_auth
+@rate_limit(limit=15, window_seconds=60, scope="document_extract")
 def claim_document_extract(claim_id: int, doc_id: int):
     user, err = _require_claim_role()
     if err:
