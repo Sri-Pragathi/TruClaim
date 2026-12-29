@@ -4,6 +4,12 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 24 — End-to-End Testing & Quality Assurance
+- Upgraded `react-router-dom` from `6.28.0` to `6.30.6`, resolving `@remix-run/router` advisories (`npm audit --omit=dev` reduced from 3 high to 1 high + 1 moderate in `react-router` v6).
+- Added full end-to-end backend integration test (`backend/tests/test_e2e_integration.py`) and frontend routing/lazy-load test (`frontend/src/App.routing.test.tsx`).
+- Added [END_TO_END_TEST_PLAN.md](./END_TO_END_TEST_PLAN.md), [QUALITY_ASSURANCE_REPORT.md](./QUALITY_ASSURANCE_REPORT.md), and [KNOWN_ISSUES.md](./KNOWN_ISSUES.md), and updated [README.md](../README.md).
+- Fixed `ClaimDocument.sha256_hash` attribute reference in `case_intelligence_service.py` discovered during E2E testing.
+
 ### Phase 23 — Security Hardening & Performance Optimization
 - Added HTTP security headers (`backend/app/__init__.py`), defensive log secret redaction (`backend/app/utils/logging.py`), and sliding-window rate limiting (`backend/app/utils/rate_limiter.py`) across auth, document/OCR/Gemini, Copilot, reporting, graph, ML, and Admin rule endpoints.
 - Hardened document upload validation (`document_service.py`) with magic-byte signature verification (`%PDF-`, PNG, JPEG, WEBP) and strict extension-to-MIME consistency checks.

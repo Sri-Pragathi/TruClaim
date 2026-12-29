@@ -605,8 +605,8 @@ def run_cross_claim_correlation(user: User, inv_id: int) -> dict[str, Any]:
     docs_by_sha: dict[str, list[ClaimDocument]] = defaultdict(list)
     auth_ids = {c.id for c in authorized_claims}
     for doc in ClaimDocument.query.filter(ClaimDocument.claim_id.in_(auth_ids)).all():
-        if doc.file_sha256:
-            docs_by_sha[doc.file_sha256].append(doc)
+        if doc.sha256_hash:
+            docs_by_sha[doc.sha256_hash].append(doc)
     for sha, dgroup in docs_by_sha.items():
         distinct_claims = sorted({d.claim_id for d in dgroup})
         if len(distinct_claims) >= 2 and any(cid in case_claim_ids for cid in distinct_claims):
