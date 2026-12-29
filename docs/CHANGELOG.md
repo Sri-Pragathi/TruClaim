@@ -4,6 +4,12 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 21 — Advanced Fraud Investigation, Case Intelligence & Evidence Correlation
+- Added `InvestigationCaseClaim`, `CaseObjective`, `EvidenceCorrelation`, and `CaseRiskAssessment` models (`094dd1110c9b`).
+- Implemented `case_intelligence_service.py` and `/api/v1/investigations/<inv_id>/*` endpoints for multi-claim case management, deduplicated cross-claim evidence correlation, Cytoscape.js relationship explorer, versioned case-level risk intelligence, grounded AI case summaries, and PDF/CSV/XLSX case reports.
+- Built `CaseIntelligenceWorkspace` integrated into `InvestigationDetailPage`.
+- Added [CASE_INTELLIGENCE_ARCHITECTURE.md](./CASE_INTELLIGENCE_ARCHITECTURE.md).
+
 ### Phase 20 — Advanced Fraud Intelligence, Explainability & Investigation Decision Support
 - Added `IntelligenceConfig` and append-only `UnifiedIntelligenceAssessment` models (`14ce0b834e0b`) for versioned multi-engine risk orchestration.
 - Implemented `unified_intelligence_service.py` and `/api/v1/claims/<id>/intelligence/*` + `/api/v1/admin/intelligence/config*` endpoints combining Rules, ML Anomaly, Graph, Document OCR, Data Validation, and Investigation History with missing-engine exclusion, overlap dampening, factor ranking, and version comparison.

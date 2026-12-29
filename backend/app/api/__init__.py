@@ -7,6 +7,7 @@ from app.api.admin_users import admin_bp, investigator_bp
 from app.api.analytics import analytics_bp
 from app.api.anomaly import anomaly_bp
 from app.api.auth import auth_bp
+from app.api.case_intelligence import case_intelligence_bp
 from app.api.claims import claims_bp
 from app.api.copilot import copilot_bp
 from app.api.detection import detection_bp
@@ -34,6 +35,7 @@ api_v1_bp.register_blueprint(graph_bp)
 api_v1_bp.register_blueprint(documents_bp)
 api_v1_bp.register_blueprint(copilot_bp)
 api_v1_bp.register_blueprint(investigations_bp)
+api_v1_bp.register_blueprint(case_intelligence_bp)
 api_v1_bp.register_blueprint(notifications_bp)
 api_v1_bp.register_blueprint(analytics_bp)
 api_v1_bp.register_blueprint(reporting_bp)

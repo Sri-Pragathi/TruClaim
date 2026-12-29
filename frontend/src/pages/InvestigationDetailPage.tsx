@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { CaseIntelligenceWorkspace } from "../components/investigations/CaseIntelligenceWorkspace";
 import {
   Badge,
   Button,
@@ -469,6 +470,8 @@ export function InvestigationDetailPage() {
           </div>
         </Card>
       )}
+
+      <CaseIntelligenceWorkspace invId={numericInvId} />
     </div>
   );
 }

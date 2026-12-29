@@ -22,6 +22,12 @@ from app.models.base import (
     RISK_CATEGORIES,
     SIGNAL_ENGINE_TYPES,
 )
+from app.models.case_intelligence import (
+    CaseObjective,
+    CaseRiskAssessment,
+    EvidenceCorrelation,
+    InvestigationCaseClaim,
+)
 from app.models.claim import (
     ClaimItem,
     ClaimProviderLink,
@@ -71,6 +77,8 @@ __all__ = [
     "AI_HYPOTHESIS_TYPES",
     "AuditLog",
     "CLAIM_STATUSES",
+    "CaseObjective",
+    "CaseRiskAssessment",
     "ClaimDocument",
     "ClaimItem",
     "ClaimProviderLink",
@@ -82,6 +90,7 @@ __all__ = [
     "DocumentExtraction",
     "DocumentInconsistency",
     "DocumentPage",
+    "EvidenceCorrelation",
     "EvidenceRecord",
     "ExtractedField",
     "GeneratedReport",
@@ -98,6 +107,7 @@ __all__ = [
     "Investigation",
     "InvestigationActivity",
     "InvestigationAssignment",
+    "InvestigationCaseClaim",
     "InvestigationFinding",
     "InvestigationNote",
     "MLModelRegistry",

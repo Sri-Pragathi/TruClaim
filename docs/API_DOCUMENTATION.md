@@ -119,3 +119,13 @@ Base URL prefix: `/api/v1`
 - `GET /api/v1/claims/<claim_id>/intelligence/compare?v1=<int>&v2=<int>` — Compare two assessment versions (score delta, category change, newly detected & resolved factors).
 - `GET/PUT /api/v1/admin/intelligence/config` — Admin-only retrieval and versioned update of aggregation weights, thresholds, and engine statistics.
 - `POST /api/v1/admin/intelligence/config/rollback` — Admin-only rollback to a prior `IntelligenceConfig` version.
+
+## Phase 21 Case Intelligence & Evidence Correlation Endpoints
+- `GET /api/v1/investigations/<inv_id>/case-intelligence` — Consolidated case overview, linked claims, entities, objectives, correlations, and case risk history.
+- `POST /api/v1/investigations/<inv_id>/case-claims` — Link an authorized related claim to an investigation case.
+- `POST/PATCH /api/v1/investigations/<inv_id>/objectives[/<obj_id>]` — Create and update case investigation objectives.
+- `POST /api/v1/investigations/<inv_id>/correlations/run` and `.../correlations/<corr_id>/verify` — Run deduplicated cross-claim evidence correlation and verify/dismiss findings.
+- `GET /api/v1/investigations/<inv_id>/relationship-graph` — Filtered Cytoscape.js graph of authorized case entities and evidence links.
+- `POST /api/v1/investigations/<inv_id>/case-risk/assess` — Generate versioned case-level risk assessment.
+- `POST /api/v1/investigations/<inv_id>/ai-summary` — Grounded AI case investigation summary (`Verified Facts`, `AI-Generated Hypotheses`, `Recommendations`).
+- `GET /api/v1/investigations/<inv_id>/case-report` and `.../export?format=pdf|csv|xlsx` — Consolidated case report JSON and secure PDF/CSV/XLSX exports.
