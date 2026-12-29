@@ -121,15 +121,26 @@ class ProductionConfig(BaseConfig):
 
     ENV_NAME = "production"
     DEBUG = False
+    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    PREFERRED_URL_SCHEME = "https"
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024
 
     def __init__(self) -> None:
         secret = os.getenv("SECRET_KEY", "").strip()
-        if not secret or secret == "replace-with-local-dev-secret-key":
+        if not secret or secret in (
+            "replace-with-local-dev-secret-key",
+            "replace-with-strong-random-64-char-secret-key",
+        ):
             raise ConfigurationError(
                 "A strong SECRET_KEY environment variable is required in production."
             )
         jwt_secret = os.getenv("JWT_SECRET_KEY", "").strip()
-        if not jwt_secret or jwt_secret == "replace-with-local-dev-jwt-secret-key":
+        if not jwt_secret or jwt_secret in (
+            "replace-with-local-dev-jwt-secret-key",
+            "replace-with-strong-random-64-char-jwt-secret-key",
+        ):
             raise ConfigurationError(
                 "A strong JWT_SECRET_KEY environment variable is required in production."
             )
@@ -138,6 +149,9 @@ class ProductionConfig(BaseConfig):
             raise ConfigurationError(
                 "DATABASE_URL environment variable is required in production."
             )
+        self.RATE_LIMIT_ENABLED = (
+            os.getenv("RATE_LIMIT_ENABLED", "true").strip().lower() != "false"
+        )
         self.SECRET_KEY = secret
         self.JWT_SECRET_KEY = jwt_secret
         self.JWT_ACCESS_TOKEN_EXPIRES_MINUTES = _parse_positive_int(

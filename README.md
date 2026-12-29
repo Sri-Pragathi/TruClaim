@@ -45,4 +45,4 @@ TruClaim is an AI-powered Healthcare Insurance Fraud, Waste, and Abuse (FWA) Det
 
 ## Current Development Status
 
-- **Current Phase:** **Phases 0–24 Complete** — Full-stack TruClaim platform implemented, security-hardened, performance-optimized, and QA-verified (see [Quality Assurance Report](docs/QUALITY_ASSURANCE_REPORT.md) and [Changelog](docs/CHANGELOG.md)).
+- **Current Phase:** **Phases 0–25 Complete (Release Candidate)** — Platform-independent deployment artifacts, production configuration templates, and release documentation are ready (see [Deployment Guide](docs/DEPLOYMENT_GUIDE.md), [Release Notes](docs/RELEASE_NOTES.md), and [Changelog](docs/CHANGELOG.md)).

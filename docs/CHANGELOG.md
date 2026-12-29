@@ -4,6 +4,11 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Phase 25 — Deployment Preparation & Final Release
+- Hardened `ProductionConfig` (`backend/app/config/settings.py`) with `SESSION_COOKIE_SECURE`, `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE`, `PREFERRED_URL_SCHEME`, `MAX_CONTENT_LENGTH`, and `RATE_LIMIT_ENABLED`, plus [backend/.env.production.example](../backend/.env.production.example).
+- Created platform-independent container & SPA artifacts: [backend/Dockerfile](../backend/Dockerfile), [frontend/Dockerfile](../frontend/Dockerfile), [frontend/nginx.conf](../frontend/nginx.conf), [docker-compose.yml](../docker-compose.yml), and [.dockerignore](../.dockerignore).
+- Added [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md), [PRODUCTION_CONFIGURATION.md](./PRODUCTION_CONFIGURATION.md), [DATABASE_BACKUP_AND_RECOVERY.md](./DATABASE_BACKUP_AND_RECOVERY.md), [FINAL_RELEASE_CHECKLIST.md](./FINAL_RELEASE_CHECKLIST.md), and [RELEASE_NOTES.md](./RELEASE_NOTES.md), and updated [README.md](../README.md).
+
 ### Phase 24 — End-to-End Testing & Quality Assurance
 - Upgraded `react-router-dom` from `6.28.0` to `6.30.6`, resolving `@remix-run/router` advisories (`npm audit --omit=dev` reduced from 3 high to 1 high + 1 moderate in `react-router` v6).
 - Added full end-to-end backend integration test (`backend/tests/test_e2e_integration.py`) and frontend routing/lazy-load test (`frontend/src/App.routing.test.tsx`).
