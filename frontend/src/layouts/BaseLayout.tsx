@@ -19,30 +19,11 @@ export function BaseLayout({ children }: BaseLayoutProps) {
       <header className="border-b border-line-subtle bg-surface-card">
         <div className="mx-auto max-w-5xl px-4 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <TruClaimBrand size="sm" surface="light" />
-            <Badge variant="neutral">Phase 1 Foundation</Badge>
+            <Link to="/" className="focus:outline-none">
+              <TruClaimBrand size="sm" surface="light" />
+            </Link>
           </div>
           <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-2">
-            <Link
-              to="/"
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                location.pathname === "/"
-                  ? "bg-navy-900 text-ink-inverse"
-                  : "text-ink-secondary hover:bg-surface-muted hover:text-navy-900"
-              }`}
-            >
-              Foundation
-            </Link>
-            <Link
-              to="/design-system"
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                location.pathname === "/design-system"
-                  ? "bg-navy-900 text-ink-inverse"
-                  : "text-ink-secondary hover:bg-surface-muted hover:text-navy-900"
-              }`}
-            >
-              Design System
-            </Link>
 
             {isAuthenticated && hasRole(["admin", "investigator"]) && (
               <>

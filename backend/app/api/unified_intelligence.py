@@ -1,4 +1,4 @@
-"""Unified Fraud Intelligence, Explainability & Admin Config APIs (Phase 20)."""
+"""Unified Fraud Intelligence, Explainability & Admin Config APIs (Phase 20 + P2)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,10 @@ from flask import Blueprint, g, jsonify, request
 
 from app.auth.permissions import Permission
 from app.auth.rbac import require_auth, require_permissions
+from app.services.batch_processing_service import (
+    get_dataset_readiness_summary,
+    run_batch_intelligence_pipeline,
+)
 from app.services.claims_service import ClaimServiceError
 from app.services.unified_intelligence_service import (
     compare_unified_assessments,
@@ -117,3 +121,27 @@ def admin_intelligence_rollback():
         return jsonify(rolled), 200
     except ClaimServiceError as exc:
         return jsonify({"error": exc.error, "message": exc.message}), exc.status_code
+
+
+@unified_intelligence_bp.get("/admin/intelligence/readiness")
+@require_permissions(Permission.ADMIN_CONFIG_MANAGE)
+def admin_intelligence_readiness():
+    return jsonify(get_dataset_readiness_summary()), 200
+
+
+@unified_intelligence_bp.post("/admin/intelligence/process-batch")
+@require_permissions(Permission.ADMIN_CONFIG_MANAGE)
+def admin_intelligence_process_batch():
+    payload = request.get_json(silent=True) or {}
+    limit_raw = payload.get("limit")
+    try:
+        limit = int(limit_raw) if limit_raw is not None else None
+    except (TypeError, ValueError):
+        return jsonify({"error": "validation_error", "message": "limit must be an integer."}), 400
+    result = run_batch_intelligence_pipeline(
+        g.current_user,
+        force=bool(payload.get("force", False)),
+        retrain_ml=bool(payload.get("retrain_ml", False)),
+        limit=limit,
+    )
+    return jsonify(result), 200

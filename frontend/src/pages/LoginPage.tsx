@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Badge,
   Button,
@@ -22,6 +22,7 @@ export function LoginPage() {
     clearSessionNotice
   } = useAuth();
 
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -49,6 +50,9 @@ export function LoginPage() {
       });
       setPassword("");
       setSuccessMessage(`Signed in as ${authenticatedUser.full_name}.`);
+      navigate(authenticatedUser.role === "admin" ? "/admin" : "/investigator", {
+        replace: true
+      });
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMessage(err.message);

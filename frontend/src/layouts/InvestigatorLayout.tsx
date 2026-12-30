@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { TruClaimBrand } from "../components/brand";
+import { NotificationBell } from "../components/notifications/NotificationBell";
+import { PWABanner, PWAControls } from "../components/pwa/PWABanner";
 import { Badge, Button, IconButton } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 
@@ -55,7 +57,7 @@ export function InvestigatorLayout({
     INVESTIGATOR_NAV_ITEMS[0];
 
   const renderNavList = () => (
-    <nav aria-label="Investigator navigation" className="flex-1 space-y-1 px-3 py-4">
+    <nav aria-label="Investigator navigation" className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
       {INVESTIGATOR_NAV_ITEMS.map((item) => {
         const isActive = item.id === activeModule;
         return (
@@ -87,6 +89,33 @@ export function InvestigatorLayout({
           </button>
         );
       })}
+      <div className="pt-4 mt-4 border-t border-line-subtle space-y-1">
+        <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          Workspaces
+        </p>
+        {[
+          { to: "/claims", label: "Assigned Claims", code: "CL" },
+          { to: "/investigations", label: "Investigations", code: "IV" },
+          { to: "/network", label: "Network Explorer", code: "NE" },
+          { to: "/reports", label: "My Reports", code: "RP" },
+          { to: "/notifications", label: "Notifications", code: "NT" }
+        ].map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            onClick={() => setMobileOpen(false)}
+            className="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-navy-900 transition-colors"
+          >
+            <span
+              aria-hidden="true"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-navy-100 text-[10px] font-semibold text-navy-900"
+            >
+              {link.code}
+            </span>
+            <span className="truncate">{link.label}</span>
+          </Link>
+        ))}
+      </div>
     </nav>
   );
 
@@ -154,12 +183,8 @@ export function InvestigatorLayout({
             </div>
 
             <div className="flex items-center gap-3">
-              <Link
-                to="/"
-                className="hidden sm:inline-block text-xs font-medium text-ink-secondary hover:text-navy-900"
-              >
-                Foundation
-              </Link>
+              <PWAControls />
+              <NotificationBell />
               <Badge variant="gold">{user?.full_name ?? "Investigator"}</Badge>
               <Button size="sm" variant="secondary" onClick={() => void logout()}>
                 Sign Out
@@ -168,6 +193,7 @@ export function InvestigatorLayout({
           </div>
         </header>
 
+        <PWABanner />
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto">
           {children}
         </main>

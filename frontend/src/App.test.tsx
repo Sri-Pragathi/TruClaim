@@ -5,17 +5,17 @@ import App from "./App";
 describe("App", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    window.history.pushState({}, "", "/");
   });
 
-  it("renders the foundation layout and TruClaim identity", () => {
-    vi.spyOn(globalThis, "fetch").mockImplementation(
-      () => new Promise(() => {})
-    );
+  it("redirects unauthenticated root / to the TruClaim Executive Login experience", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 401 }));
+    window.history.pushState({}, "", "/");
 
     render(<App />);
 
-    expect(screen.getByRole("banner")).toHaveTextContent("TruClaim");
-    expect(screen.getByRole("banner")).toHaveTextContent("Phase 1 Foundation");
-    expect(screen.getByRole("heading", { name: "TruClaim" })).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Your intelligence workspace awaits\./i)
+    ).toBeInTheDocument();
   });
 });

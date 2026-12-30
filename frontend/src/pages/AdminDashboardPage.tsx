@@ -26,7 +26,9 @@ import { AdminLayout, type AdminModuleId } from "../layouts/AdminLayout";
 import {
   fetchAdminAuditLogs,
   fetchAdminDashboard,
-  fetchAdminUsers
+  fetchAdminUsers,
+  updateAdminUserRole,
+  updateAdminUserStatus
 } from "../services/adminService";
 import { ApiError } from "../services/api";
 import type {
@@ -47,6 +49,9 @@ export function AdminDashboardPage() {
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [userActionBusyId, setUserActionBusyId] = useState<number | null>(null);
+  const [userActionError, setUserActionError] = useState<string | null>(null);
+  const [userActionNotice, setUserActionNotice] = useState<string | null>(null);
 
   const loadDashboard = useCallback(async () => {
     if (!token) return;
@@ -242,11 +247,25 @@ export function AdminDashboardPage() {
         return (
           <div className="space-y-6">
             <ClaimTrendsChart data={dashboard?.claim_trends ?? []} />
-            <Card>
-              <EmptyState
-                title="Claims Management Arrives in Phase 8"
-                description="Full hospitalization claim ingestion, filtering, and investigator assignment workflows will be connected here in Phase 8."
+            <Card className="space-y-3">
+              <SectionHeader
+                title="Claims Management Workspace"
+                description="Inspect, filter, create, edit, and assign hospitalization insurance claims."
+                actions={
+                  <Link
+                    to="/claims"
+                    className="inline-flex items-center justify-center rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800 transition-colors"
+                  >
+                    Open Claims Management
+                  </Link>
+                }
               />
+              <p className="text-xs text-ink-secondary">
+                Total claims in database:{" "}
+                <strong>{dashboard?.kpis.total_claims ?? 0}</strong> • Under
+                investigation:{" "}
+                <strong>{dashboard?.kpis.claims_under_investigation ?? 0}</strong>
+              </p>
             </Card>
           </div>
         );
@@ -270,8 +289,18 @@ export function AdminDashboardPage() {
           <Card className="space-y-4">
             <SectionHeader
               title="User Accounts"
-              description="Registered administrators and investigators (read-only view)."
+              description="Manage administrator and investigator accounts, roles, and active status."
             />
+            {userActionNotice && (
+              <div role="status" className="rounded-lg border border-status-success-border bg-status-success-bg px-3.5 py-2 text-xs text-status-success">
+                {userActionNotice}
+              </div>
+            )}
+            {userActionError && (
+              <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-800">
+                {userActionError}
+              </div>
+            )}
             {usersList.length === 0 ? (
               <EmptyState
                 title="No Users Loaded"
@@ -285,29 +314,91 @@ export function AdminDashboardPage() {
                       <th className="py-2.5 pr-4">Name</th>
                       <th className="py-2.5 pr-4">Email</th>
                       <th className="py-2.5 pr-4">Role</th>
-                      <th className="py-2.5">Status</th>
+                      <th className="py-2.5 pr-4">Status</th>
+                      <th className="py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line-subtle">
-                    {usersList.map((u) => (
-                      <tr key={u.id}>
-                        <td className="py-2.5 pr-4 font-medium text-navy-900">
-                          {u.full_name}
-                        </td>
-                        <td className="py-2.5 pr-4 text-ink-secondary">{u.email}</td>
-                        <td className="py-2.5 pr-4">
-                          <Badge variant={u.role === "admin" ? "navy" : "gold"}>
-                            {u.role}
-                          </Badge>
-                        </td>
-                        <td className="py-2.5">
-                          <StatusIndicator
-                            status={u.is_active ? "connected" : "inactive"}
-                            label={u.is_active ? "Active" : "Inactive"}
-                          />
-                        </td>
-                      </tr>
-                    ))}
+                    {usersList.map((u) => {
+                      const isSelf = user?.id === u.id;
+                      const isBusy = userActionBusyId === u.id;
+                      return (
+                        <tr key={u.id}>
+                          <td className="py-2.5 pr-4 font-medium text-navy-900">
+                            {u.full_name}
+                          </td>
+                          <td className="py-2.5 pr-4 text-ink-secondary">{u.email}</td>
+                          <td className="py-2.5 pr-4">
+                            <Badge variant={u.role === "admin" ? "navy" : "gold"}>
+                              {u.role}
+                            </Badge>
+                          </td>
+                          <td className="py-2.5 pr-4">
+                            <StatusIndicator
+                              status={u.is_active ? "connected" : "inactive"}
+                              label={u.is_active ? "Active" : "Inactive"}
+                            />
+                          </td>
+                          <td className="py-2.5 text-right space-x-2">
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              disabled={isSelf || isBusy}
+                              onClick={async () => {
+                                if (!token) return;
+                                setUserActionBusyId(u.id);
+                                setUserActionError(null);
+                                setUserActionNotice(null);
+                                try {
+                                  const nextRole = u.role === "admin" ? "investigator" : "admin";
+                                  const res = await updateAdminUserRole(token, u.id, nextRole);
+                                  setUsersList((prev) =>
+                                    prev.map((row) => (row.id === u.id ? res.user : row))
+                                  );
+                                  setUserActionNotice(`Updated ${u.email} role to ${nextRole}.`);
+                                } catch (err) {
+                                  setUserActionError(
+                                    err instanceof Error ? err.message : "Failed to update role."
+                                  );
+                                } finally {
+                                  setUserActionBusyId(null);
+                                }
+                              }}
+                            >
+                              {u.role === "admin" ? "Set Investigator" : "Set Admin"}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={isSelf || isBusy}
+                              onClick={async () => {
+                                if (!token) return;
+                                setUserActionBusyId(u.id);
+                                setUserActionError(null);
+                                setUserActionNotice(null);
+                                try {
+                                  const res = await updateAdminUserStatus(token, u.id, !u.is_active);
+                                  setUsersList((prev) =>
+                                    prev.map((row) => (row.id === u.id ? res.user : row))
+                                  );
+                                  setUserActionNotice(
+                                    `${u.email} is now ${res.user.is_active ? "active" : "inactive"}.`
+                                  );
+                                } catch (err) {
+                                  setUserActionError(
+                                    err instanceof Error ? err.message : "Failed to update status."
+                                  );
+                                } finally {
+                                  setUserActionBusyId(null);
+                                }
+                              }}
+                            >
+                              {u.is_active ? "Deactivate" : "Activate"}
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

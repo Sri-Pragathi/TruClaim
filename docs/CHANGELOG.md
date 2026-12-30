@@ -4,6 +4,13 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Product Readiness Remediation (P0–P2)
+- Replaced `/` `FoundationPage` root route with role-aware `RootRedirect` (`/admin`, `/investigator`, or `/login`), removed `Phase 1 Foundation` and `Design System` from user-facing navigation, and added automatic post-login redirection in `LoginPage.tsx`.
+- Eliminated all placeholder cards in `AdminDashboardPage.tsx` and `InvestigatorDashboardPage.tsx`, wired Admin User Management role/status controls to `/api/v1/admin/users/<id>/{role,status}`, and integrated `NotificationBell`, `PWAControls`, `PWABanner`, and direct workspace links into `AdminLayout` and `InvestigatorLayout`.
+- Normalized duplicate `/api/v1` path prefixes in `frontend/src/services/api.ts`.
+- Added idempotent operator batch intelligence processor (`batch_processing_service.py`, `flask --app run:app process-intelligence`, and `/api/v1/admin/intelligence/{readiness,process-batch}`) and executed it over all 280 existing claims (`250` CMS DE-SynPUF + `30` synthetic) in `truclaim_dev.db`.
+- Added [PRODUCT_READINESS_AUDIT.md](./PRODUCT_READINESS_AUDIT.md) and `backend/tests/test_batch_processing.py`.
+
 ### PWA Support — Installable Progressive Web App
 - Added `frontend/public/manifest.webmanifest`, PNG app icons (`192x192`, `512x512`, `512x512` maskable), and `frontend/public/offline.html` styled with TruClaim's Midnight Navy and Antique Gold tokens.
 - Implemented versioned app-shell Service Worker (`frontend/public/sw.js`) that never caches `/api/` or `Authorization`-bearing requests and cleans obsolete caches on activation.

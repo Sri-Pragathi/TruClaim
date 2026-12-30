@@ -12,6 +12,8 @@ function renderAuthRoute(initialPath: string) {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/admin" element={<div>Admin Dashboard Redirected</div>} />
+          <Route path="/investigator" element={<div>Investigator Dashboard Redirected</div>} />
         </Routes>
       </MemoryRouter>
     </AuthProvider>
@@ -78,9 +80,10 @@ describe("LoginPage & RegisterPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
 
     await waitFor(() => {
-      expect(screen.getByText("Dr. Priya Nair")).toBeInTheDocument();
+      expect(
+        screen.getByText("Investigator Dashboard Redirected")
+      ).toBeInTheDocument();
     });
-    expect(screen.getByText("JWT Session Active")).toBeInTheDocument();
     expect(window.sessionStorage.getItem("truclaim_session_token")).toBe(
       "jwt-test-token"
     );

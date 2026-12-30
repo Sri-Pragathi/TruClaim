@@ -6,7 +6,7 @@ import {
   ProtectedRoute
 } from "./components/auth/ProtectedRoute";
 import { LoadingSpinner } from "./components/ui";
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { BaseLayout } from "./layouts/BaseLayout";
 import { AccessDeniedPage } from "./pages/AccessDeniedPage";
 import { FoundationPage } from "./pages/FoundationPage";
@@ -50,6 +50,27 @@ const ReportingCentrePage = lazy(() =>
   import("./pages/ReportingCentrePage").then((m) => ({ default: m.ReportingCentrePage }))
 );
 
+function RootRedirect() {
+  const { isAuthenticated, isInitializing, user } = useAuth();
+  if (isInitializing) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-surface-canvas">
+        <LoadingSpinner label="Verifying TruClaim session..." />
+      </div>
+    );
+  }
+  if (!isAuthenticated || !user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (user.role === "admin") {
+    return <Navigate to="/admin" replace />;
+  }
+  if (user.role === "investigator") {
+    return <Navigate to="/investigator" replace />;
+  }
+  return <Navigate to="/access-denied" replace />;
+}
+
 export function App() {
   return (
     <AuthProvider>
@@ -62,8 +83,9 @@ export function App() {
           }
         >
           <Routes>
+          <Route path="/" element={<RootRedirect />} />
           <Route
-            path="/"
+            path="/foundation"
             element={
               <BaseLayout>
                 <FoundationPage />

@@ -31,3 +31,27 @@ export function fetchAdminAuditLogs(
     token
   });
 }
+
+export function updateAdminUserStatus(
+  token: string,
+  userId: number,
+  isActive: boolean
+): Promise<{ status: string; user: import("../types/auth").AuthUser }> {
+  return requestJson(`/admin/users/${userId}/status`, {
+    method: "PATCH",
+    body: { is_active: isActive },
+    token
+  });
+}
+
+export function updateAdminUserRole(
+  token: string,
+  userId: number,
+  role: "admin" | "investigator"
+): Promise<{ status: string; user: import("../types/auth").AuthUser }> {
+  return requestJson(`/admin/users/${userId}/role`, {
+    method: "PATCH",
+    body: { role },
+    token
+  });
+}

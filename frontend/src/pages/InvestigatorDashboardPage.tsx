@@ -317,47 +317,150 @@ export function InvestigatorDashboardPage() {
         return renderQueueTable();
       case "evidence-review":
         return (
-          <Card>
-            <EmptyState
-              title="Evidence Review Workspace"
-              description="Structured evidence verification and cross-checking will be enabled in Phases 13 and 15."
+          <Card className="space-y-4">
+            <SectionHeader
+              title="Evidence Review & Case Intelligence"
+              description="Open an assigned investigation case to review evidence, findings, and cross-claim correlations."
+              actions={
+                <Link
+                  to="/investigations"
+                  className="inline-flex items-center justify-center rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800 transition-colors"
+                >
+                  All Investigations
+                </Link>
+              }
             />
+            {(dashboard?.assigned_queue ?? []).length === 0 ? (
+              <EmptyState
+                title="No Assigned Investigations"
+                description="Assigned investigations for evidence review will appear here."
+              />
+            ) : (
+              <div className="divide-y divide-line-subtle text-sm">
+                {(dashboard?.assigned_queue ?? []).map((item) => (
+                  <div key={item.investigation_id} className="py-3 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-semibold text-navy-900">{item.claim_number}</p>
+                      <p className="text-xs text-ink-secondary">
+                        Status: {item.investigation_status} • Priority: {item.priority}
+                      </p>
+                    </div>
+                    <Link
+                      to={`/investigations/${item.investigation_id}`}
+                      className="text-xs font-semibold text-blue-700 hover:underline"
+                    >
+                      Open Evidence Workspace
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            )}
           </Card>
         );
       case "documents":
         return (
-          <Card>
-            <EmptyState
-              title="Document Intelligence"
-              description="OCR extraction and side-by-side hospitalization document viewing will arrive in Phase 13."
+          <Card className="space-y-4">
+            <SectionHeader
+              title="Claim Document Intelligence"
+              description="Access OCR extraction, AI field verification, and cross-document inconsistency checks per assigned claim."
+              actions={
+                <Link
+                  to="/claims"
+                  className="inline-flex items-center justify-center rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800 transition-colors"
+                >
+                  View Assigned Claims
+                </Link>
+              }
             />
+            {(dashboard?.assigned_queue ?? []).length === 0 ? (
+              <EmptyState
+                title="No Assigned Claims"
+                description="Claims assigned to you will appear here for document review."
+              />
+            ) : (
+              <div className="divide-y divide-line-subtle text-sm">
+                {(dashboard?.assigned_queue ?? []).map((item) => (
+                  <div key={item.claim_id} className="py-3 flex items-center justify-between gap-3">
+                    <span className="font-semibold text-navy-900">{item.claim_number}</span>
+                    <Link
+                      to={`/claims/${item.claim_id}`}
+                      className="text-xs font-semibold text-blue-700 hover:underline"
+                    >
+                      Open Claim Documents
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            )}
           </Card>
         );
       case "network-explorer":
         return (
-          <Card>
-            <EmptyState
+          <Card className="space-y-3">
+            <SectionHeader
               title="Fraud Network Explorer"
-              description="Interactive Cytoscape.js patient-provider-claim graph analysis will arrive in Phase 14."
+              description="Inspect Cytoscape.js patient-provider-hospital-claim relationships and suspicious network clusters."
+              actions={
+                <Link
+                  to="/network"
+                  className="inline-flex items-center justify-center rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800 transition-colors"
+                >
+                  Open Network Explorer
+                </Link>
+              }
             />
+            <p className="text-xs text-ink-secondary">
+              Network visualizations are scoped to relationships authorized for your investigator account.
+            </p>
           </Card>
         );
       case "ai-copilot":
         return (
-          <Card>
-            <EmptyState
+          <Card className="space-y-4">
+            <SectionHeader
               title="AI Investigation Copilot"
-              description="Authorized claim summaries and verified-fact vs. hypothesis assistance will arrive in Phase 17."
+              description="TruClaim's claim-scoped AI Copilot is embedded in each Claim Investigation Workspace to ensure strict evidence grounding."
             />
+            {(dashboard?.assigned_queue ?? []).length === 0 ? (
+              <EmptyState
+                title="No Assigned Claims for Copilot"
+                description="Once a claim is assigned to you, open its workspace to launch the AI Copilot."
+              />
+            ) : (
+              <div className="divide-y divide-line-subtle text-sm">
+                {(dashboard?.assigned_queue ?? []).map((item) => (
+                  <div key={item.claim_id} className="py-3 flex items-center justify-between gap-3">
+                    <span className="font-semibold text-navy-900">{item.claim_number}</span>
+                    <Link
+                      to={`/claims/${item.claim_id}`}
+                      className="text-xs font-semibold text-blue-700 hover:underline"
+                    >
+                      Launch Claim Copilot
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            )}
           </Card>
         );
       case "my-reports":
         return (
-          <Card>
-            <EmptyState
-              title="My Investigation Reports"
-              description="Investigation report drafting and export will arrive in Phase 17."
+          <Card className="space-y-3">
+            <SectionHeader
+              title="Reporting & Export Centre"
+              description="Generate, preview, and export authorized PDF, CSV, and XLSX investigation and claim reports."
+              actions={
+                <Link
+                  to="/reports"
+                  className="inline-flex items-center justify-center rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800 transition-colors"
+                >
+                  Open Reporting Centre
+                </Link>
+              }
             />
+            <p className="text-xs text-ink-secondary">
+              All generated reports enforce role-based data scoping and formula-injection protections.
+            </p>
           </Card>
         );
       case "profile-settings":
