@@ -52,7 +52,7 @@ export function RegisterPage() {
       });
       setPassword("");
       setConfirmPassword("");
-      navigate("/login", { replace: true });
+      navigate("/investigator", { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMessage(err.message);

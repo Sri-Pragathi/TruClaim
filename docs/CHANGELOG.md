@@ -4,6 +4,13 @@ All notable project milestones and phase completions will be recorded in this fi
 
 ## [Unreleased]
 
+### Full Product UI/UX Transformation
+- Unified authenticated application shell: `BaseLayout.tsx` now renders role-scoped `AdminLayout` (dark Midnight Navy sidebar) or `InvestigatorLayout` (white sidebar with Midnight Navy icons) across all authenticated workspaces (`/claims`, `/claims/:id`, `/investigations`, `/investigations/:id`, `/network`, `/reports`, `/notifications`) with sticky desktop sidebars, compact mobile headers, and route-derived `Breadcrumbs`.
+- Added reusable `Breadcrumbs` (`frontend/src/components/ui/Breadcrumbs.tsx`) and `ToastProvider` / `useToast` (`frontend/src/components/ui/Toast.tsx`) primitives wrapped at the root in `App.tsx`.
+- Synced `AdminDashboardPage.tsx` and `InvestigatorDashboardPage.tsx` module state with `?module=` URL search parameters so sidebar navigation works seamlessly from any sub-route.
+- Organized `ClaimDetailsPage.tsx` into 4 structured tabs (`Overview & Billing`, `AI & Risk Intelligence`, `Documents & OCR`, `All Sections`) with automatic tab switching on rule/ML evaluation.
+- Fixed `ParticleField` CSS positioning in `MotionPrimitives.tsx` so `AuthExecutiveLayout` fits cleanly within a `1440×900` viewport, removed stale Foundation/placeholder links from `AuthExecutiveLayout.tsx` and `LoginPage.tsx`, redirected `/register` straight to `/investigator`, and fixed double-prefixed `/api/v1/api/v1/notifications/stream` URLs in `notificationService.ts` via `buildApiUrl`.
+
 ### Product Readiness Remediation (P0–P2)
 - Replaced `/` `FoundationPage` root route with role-aware `RootRedirect` (`/admin`, `/investigator`, or `/login`), removed `Phase 1 Foundation` and `Design System` from user-facing navigation, and added automatic post-login redirection in `LoginPage.tsx`.
 - Eliminated all placeholder cards in `AdminDashboardPage.tsx` and `InvestigatorDashboardPage.tsx`, wired Admin User Management role/status controls to `/api/v1/admin/users/<id>/{role,status}`, and integrated `NotificationBell`, `PWAControls`, `PWABanner`, and direct workspace links into `AdminLayout` and `InvestigatorLayout`.

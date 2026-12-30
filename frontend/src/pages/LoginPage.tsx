@@ -108,19 +108,16 @@ export function LoginPage() {
           </div>
 
           <p className="text-xs text-ink-muted">
-            Role-based dashboards will be enabled in upcoming phases.
+            Your role-scoped intelligence workspace is active and ready.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
+            <Link to={user.role === "admin" ? "/admin" : "/investigator"}>
+              <Button variant="primary">Go to Workspace</Button>
+            </Link>
             <Button variant="secondary" onClick={() => void logout()}>
               Sign Out
             </Button>
-            <Link
-              to="/"
-              className="text-sm font-medium text-horizon-600 hover:text-horizon-700"
-            >
-              Return to Foundation
-            </Link>
           </div>
         </div>
       </AuthExecutiveLayout>

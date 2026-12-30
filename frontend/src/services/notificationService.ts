@@ -1,4 +1,4 @@
-import { getApiBaseUrl, requestJson } from "./api";
+import { buildApiUrl, requestJson } from "./api";
 import type {
   NotificationItem,
   NotificationListResponse,
@@ -69,7 +69,7 @@ export async function dismissNotification(
 export async function fetchNotificationStreamSnapshot(
   token: string
 ): Promise<NotificationListResponse | null> {
-  const response = await fetch(`${getApiBaseUrl()}/api/v1/notifications/stream`, {
+  const response = await fetch(buildApiUrl("/api/v1/notifications/stream"), {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,

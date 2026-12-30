@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ClaimTrendsChart,
   DetectionOverviewChart,
@@ -40,8 +40,22 @@ import type { AuthUser } from "../types/auth";
 
 export function AdminDashboardPage() {
   const { token, user } = useAuth();
-  const [activeModule, setActiveModule] = useState<AdminModuleId>("overview");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialModule = (searchParams.get("module") as AdminModuleId) || "overview";
+  const [activeModule, setActiveModule] = useState<AdminModuleId>(initialModule);
   const [dateRange, setDateRange] = useState<DashboardDateRange>("30d");
+
+  useEffect(() => {
+    const paramMod = searchParams.get("module") as AdminModuleId | null;
+    if (paramMod && paramMod !== activeModule) {
+      setActiveModule(paramMod);
+    }
+  }, [activeModule, searchParams]);
+
+  const handleSelectModule = (mod: AdminModuleId) => {
+    setActiveModule(mod);
+    setSearchParams(mod === "overview" ? {} : { module: mod });
+  };
 
   const [dashboard, setDashboard] = useState<AdminDashboardResponse | null>(null);
   const [usersList, setUsersList] = useState<AuthUser[]>([]);
@@ -464,7 +478,7 @@ export function AdminDashboardPage() {
   };
 
   return (
-    <AdminLayout activeModule={activeModule} onSelectModule={setActiveModule}>
+    <AdminLayout activeModule={activeModule} onSelectModule={handleSelectModule}>
       <PageTransition className="space-y-6">
         <PageHeader
           eyebrow="Intelligence. Integrity. Trust."

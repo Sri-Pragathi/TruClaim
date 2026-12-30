@@ -112,9 +112,11 @@ describe("Frontend RBAC ProtectedRoute & Navigation", () => {
         screen.getByRole("heading", { name: "Administrative Workspace" })
       ).toBeInTheDocument();
     });
-    expect(screen.getByRole("link", { name: "Admin Area" })).toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Investigator Area" })
+      screen.getByRole("button", { name: "User Management" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "My Assigned Claims" })
     ).not.toBeInTheDocument();
   });
 
@@ -147,10 +149,10 @@ describe("Frontend RBAC ProtectedRoute & Navigation", () => {
       ).toBeInTheDocument();
     });
     expect(
-      screen.getByRole("link", { name: "Investigator Area" })
+      screen.getByRole("button", { name: "My Assigned Claims" })
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Admin Area" })
+      screen.queryByRole("button", { name: "User Management" })
     ).not.toBeInTheDocument();
   });
 });

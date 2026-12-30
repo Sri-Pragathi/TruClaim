@@ -5,7 +5,7 @@ import {
   InvestigatorRoute,
   ProtectedRoute
 } from "./components/auth/ProtectedRoute";
-import { LoadingSpinner } from "./components/ui";
+import { LoadingSpinner, ToastProvider } from "./components/ui";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { BaseLayout } from "./layouts/BaseLayout";
 import { AccessDeniedPage } from "./pages/AccessDeniedPage";
@@ -74,7 +74,8 @@ function RootRedirect() {
 export function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <ToastProvider>
+        <BrowserRouter>
         <Suspense
           fallback={
             <div className="flex min-h-screen items-center justify-center bg-surface-canvas">
@@ -192,7 +193,8 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
-      </BrowserRouter>
+        </BrowserRouter>
+      </ToastProvider>
     </AuthProvider>
   );
 }

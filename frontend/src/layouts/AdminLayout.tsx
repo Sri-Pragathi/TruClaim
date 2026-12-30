@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { TruClaimBrand } from "../components/brand";
 import { NotificationBell } from "../components/notifications/NotificationBell";
 import { PWABanner, PWAControls } from "../components/pwa/PWABanner";
@@ -36,36 +36,47 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
 ];
 
 interface AdminLayoutProps {
-  activeModule: AdminModuleId;
-  onSelectModule: (id: AdminModuleId) => void;
+  activeModule?: AdminModuleId;
+  onSelectModule?: (id: AdminModuleId) => void;
+  pageTitle?: string;
   children: ReactNode;
 }
 
 export function AdminLayout({
   activeModule,
   onSelectModule,
+  pageTitle,
   children
 }: AdminLayoutProps) {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const activeItem =
-    ADMIN_NAV_ITEMS.find((item) => item.id === activeModule) ?? ADMIN_NAV_ITEMS[0];
+  const isDashboardRoute = location.pathname === "/admin";
+  const activeItem = isDashboardRoute
+    ? ADMIN_NAV_ITEMS.find((item) => item.id === activeModule) ?? ADMIN_NAV_ITEMS[0]
+    : null;
+  const headerTitle = pageTitle ?? activeItem?.label ?? "Admin Workspace";
 
   const renderNavList = () => (
     <nav aria-label="Admin navigation" className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
       {ADMIN_NAV_ITEMS.map((item) => {
-        const isActive = item.id === activeModule;
+        const isActive = isDashboardRoute && item.id === activeModule;
         return (
           <button
             key={item.id}
             type="button"
             onClick={() => {
-              onSelectModule(item.id);
+              if (onSelectModule && isDashboardRoute) {
+                onSelectModule(item.id);
+              } else {
+                navigate(`/admin?module=${item.id}`);
+              }
               setMobileOpen(false);
             }}
             aria-current={isActive ? "page" : undefined}
-            className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors border-l-[3px] ${
+            className={`w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors border-l-[3px] ${
               isActive
                 ? "border-gold-400 bg-gold-500/15 text-gold-300"
                 : "border-transparent text-navy-100/80 hover:bg-navy-800/70 hover:text-ink-inverse"
@@ -85,7 +96,7 @@ export function AdminLayout({
           </button>
         );
       })}
-      <div className="pt-4 mt-4 border-t border-navy-800 space-y-1">
+      <div className="pt-3 mt-3 border-t border-navy-800 space-y-0.5">
         <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-navy-100/50">
           Workspaces
         </p>
@@ -95,22 +106,33 @@ export function AdminLayout({
           { to: "/network", label: "Network Explorer", code: "NE" },
           { to: "/reports", label: "Reporting Centre", code: "RP" },
           { to: "/notifications", label: "Notifications", code: "NT" }
-        ].map((link) => (
-          <Link
-            key={link.to}
-            to={link.to}
-            onClick={() => setMobileOpen(false)}
-            className="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-navy-100/80 hover:bg-navy-800/70 hover:text-ink-inverse transition-colors"
-          >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-navy-800 text-[10px] font-semibold text-gold-300"
+        ].map((link) => {
+          const isLinkActive = location.pathname.startsWith(link.to);
+          return (
+            <Link
+              key={link.to}
+              to={link.to}
+              onClick={() => setMobileOpen(false)}
+              className={`w-full flex items-center gap-3 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors border-l-[3px] ${
+                isLinkActive
+                  ? "border-gold-400 bg-gold-500/15 text-gold-300"
+                  : "border-transparent text-navy-100/80 hover:bg-navy-800/70 hover:text-ink-inverse"
+              }`}
             >
-              {link.code}
-            </span>
-            <span className="truncate">{link.label}</span>
-          </Link>
-        ))}
+              <span
+                aria-hidden="true"
+                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-semibold ${
+                  isLinkActive
+                    ? "bg-gold-500 text-navy-950"
+                    : "bg-navy-800 text-gold-300"
+                }`}
+              >
+                {link.code}
+              </span>
+              <span className="truncate">{link.label}</span>
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );
@@ -118,7 +140,7 @@ export function AdminLayout({
   return (
     <div className="min-h-screen bg-surface-canvas text-ink-primary flex">
       {/* Desktop Sidebar A: Dark Midnight Navy + Gold Active Indicator */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 bg-navy-950 text-ink-inverse border-r border-navy-800">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-navy-950 text-ink-inverse border-r border-navy-800">
         <div className="px-5 py-5 border-b border-navy-800">
           <TruClaimBrand size="sm" surface="dark" />
         </div>
@@ -170,20 +192,27 @@ export function AdminLayout({
                 icon={<span aria-hidden="true">☰</span>}
               />
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-gold-600">
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-gold-600 truncate">
                   Admin Console
                 </p>
-                <h2 className="font-heading text-base sm:text-lg font-semibold text-navy-900 truncate">
-                  {activeItem?.label ?? "Overview"}
+                <h2 className="font-heading text-sm sm:text-lg font-semibold text-navy-900 truncate">
+                  {headerTitle}
                 </h2>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <PWAControls />
               <NotificationBell />
-              <Badge variant="navy">{user?.full_name ?? "Admin"}</Badge>
-              <Button size="sm" variant="secondary" onClick={() => void logout()}>
+              <Badge variant="navy" className="hidden sm:inline-flex">
+                {user?.full_name ?? "Admin"}
+              </Badge>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="whitespace-nowrap shrink-0"
+                onClick={() => void logout()}
+              >
                 Sign Out
               </Button>
             </div>

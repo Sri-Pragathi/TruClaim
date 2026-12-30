@@ -25,16 +25,20 @@ export interface RequestOptions {
   token?: string | null;
 }
 
-export async function requestJson<T>(
-  path: string,
-  options: RequestOptions = {}
-): Promise<T> {
+export function buildApiUrl(path: string): string {
   const base = getApiBaseUrl().replace(/\/+$/, "");
   const normalizedPath =
     base.endsWith("/api/v1") && path.startsWith("/api/v1/")
       ? path.slice("/api/v1".length)
       : path;
-  const url = `${base}${normalizedPath}`;
+  return `${base}${normalizedPath}`;
+}
+
+export async function requestJson<T>(
+  path: string,
+  options: RequestOptions = {}
+): Promise<T> {
+  const url = buildApiUrl(path);
   const headers: Record<string, string> = {
     Accept: "application/json"
   };

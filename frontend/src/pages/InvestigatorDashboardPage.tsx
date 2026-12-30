@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   AssignedRiskChart,
   InvestigationProgressChart
@@ -59,8 +59,23 @@ function priorityBadgeVariant(priority: AssignedQueueItem["priority"]) {
 
 export function InvestigatorDashboardPage() {
   const { token, user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialModule =
+    (searchParams.get("module") as InvestigatorModuleId) || "overview";
   const [activeModule, setActiveModule] =
-    useState<InvestigatorModuleId>("overview");
+    useState<InvestigatorModuleId>(initialModule);
+
+  useEffect(() => {
+    const paramMod = searchParams.get("module") as InvestigatorModuleId | null;
+    if (paramMod && paramMod !== activeModule) {
+      setActiveModule(paramMod);
+    }
+  }, [activeModule, searchParams]);
+
+  const handleSelectModule = (mod: InvestigatorModuleId) => {
+    setActiveModule(mod);
+    setSearchParams(mod === "overview" ? {} : { module: mod });
+  };
   const [dashboard, setDashboard] =
     useState<InvestigatorDashboardResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -492,7 +507,7 @@ export function InvestigatorDashboardPage() {
   return (
     <InvestigatorLayout
       activeModule={activeModule}
-      onSelectModule={setActiveModule}
+      onSelectModule={handleSelectModule}
     >
       <PageTransition className="space-y-6">
         <PageHeader

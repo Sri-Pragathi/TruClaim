@@ -94,11 +94,15 @@ export function ParticleField({
   const prefersReduced = useReducedMotion();
   const particles = PARTICLE_ANCHORS.slice(0, particleCount);
 
+  const posClass = /\b(absolute|fixed|sticky|static)\b/.test(className)
+    ? ""
+    : "relative";
+
   return (
     <div
       aria-hidden="true"
       data-reduced-motion={prefersReduced ? "true" : "false"}
-      className={`pointer-events-none relative overflow-hidden ${className}`}
+      className={`pointer-events-none ${posClass} overflow-hidden ${className}`}
     >
       <svg
         viewBox="0 0 100 100"

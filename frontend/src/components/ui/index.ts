@@ -1,4 +1,5 @@
 export { Badge, type BadgeProps, type BadgeSize, type BadgeVariant } from "./Badge";
+export { Breadcrumbs, type BreadcrumbItem, type BreadcrumbsProps } from "./Breadcrumbs";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";
 export { Card, type CardPadding, type CardProps, type CardVariant } from "./Card";
 export { Divider, type DividerProps } from "./Divider";
@@ -16,4 +17,5 @@ export {
   type StatusIndicatorProps,
   type StatusKind
 } from "./StatusIndicator";
+export { ToastProvider, useToast, type ToastVariant } from "./Toast";
 export { Tooltip, type TooltipProps } from "./Tooltip";

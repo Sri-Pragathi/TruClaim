@@ -55,6 +55,9 @@ export function ClaimDetailsPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [editOpen, setEditOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<
+    "overview" | "intelligence" | "documents" | "all"
+  >("overview");
 
   // Status transition controls
   const [targetStatus, setTargetStatus] = useState("");
@@ -182,6 +185,9 @@ export function ClaimDetailsPage() {
         risk_assessment: res.risk_assessment,
         detection_signals: res.detection_signals
       });
+      if (activeTab !== "all") {
+        setActiveTab("intelligence");
+      }
     } catch (err) {
       setEvalError(
         err instanceof ApiError ? err.message : "Rule evaluation failed."
@@ -201,6 +207,9 @@ export function ClaimDetailsPage() {
         ...claim,
         anomaly_assessment: res.anomaly_assessment
       });
+      if (activeTab !== "all") {
+        setActiveTab("intelligence");
+      }
     } catch (err) {
       setAnomalyError(
         err instanceof ApiError ? err.message : "ML anomaly evaluation failed."
@@ -274,7 +283,37 @@ export function ClaimDetailsPage() {
         }
       />
 
+      {/* Workspace Section Tabs */}
+      <div
+        role="tablist"
+        aria-label="Claim workspace sections"
+        className="flex flex-wrap gap-2 border-b border-line-subtle pb-3"
+      >
+        {(
+          [
+            { id: "overview", label: "Overview & Billing" },
+            { id: "intelligence", label: "AI & Risk Intelligence" },
+            { id: "documents", label: "Documents & OCR" },
+            { id: "all", label: "All Sections" }
+          ] as const
+        ).map((tab) => (
+          <Button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            size="sm"
+            variant={activeTab === tab.id ? "primary" : "secondary"}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </Button>
+        ))}
+      </div>
+
       {/* 1. Claim Overview & 7. Current Status */}
+      {(activeTab === "overview" || activeTab === "all") && (
+      <>
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2 space-y-3">
           <SectionHeader title="1. Claim Overview" />
@@ -506,12 +545,18 @@ export function ClaimDetailsPage() {
           )}
         </Card>
       </div>
+      </>
+      )}
 
       {/* 10. Available Documents & Document Intelligence */}
+      {(activeTab === "documents" || activeTab === "all") && (
       <div id="document-intelligence">
         <DocumentIntelligencePanel claimId={claim.id} />
       </div>
+      )}
 
+      {(activeTab === "intelligence" || activeTab === "all") && (
+      <>
       {evalError && (
         <div
           role="alert"
@@ -667,6 +712,8 @@ export function ClaimDetailsPage() {
         claimId={claim.id}
         investigationId={claim.investigation_assignment?.investigation_id}
       />
+      </>
+      )}
 
       <ClaimFormModal
         isOpen={editOpen}

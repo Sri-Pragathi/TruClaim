@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { TruClaimBrand } from "../components/brand";
 import { PageTransition, ParticleField, RevealCard } from "../components/motion";
 import { Badge, Card } from "../components/ui";
@@ -56,14 +55,11 @@ export function AuthExecutiveLayout({
           </p>
         </div>
 
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-navy-800/80 pt-5 text-xs text-navy-100/70">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-navy-800/80 pt-5 text-xs text-navy-100/75">
           <span>Human-in-the-Loop Investigation Platform</span>
-          <Link
-            to="/"
-            className="text-gold-300 hover:text-gold-100 transition-colors font-medium"
-          >
-            System Foundation
-          </Link>
+          <span className="text-gold-300 font-medium">
+            Explainable • Auditable • Role-Scoped
+          </span>
         </div>
       </aside>
 

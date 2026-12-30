@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { TruClaimBrand } from "../components/brand";
 import { NotificationBell } from "../components/notifications/NotificationBell";
 import { PWABanner, PWAControls } from "../components/pwa/PWABanner";
@@ -36,8 +36,9 @@ export const INVESTIGATOR_NAV_ITEMS: InvestigatorNavItem[] = [
 ];
 
 interface InvestigatorLayoutProps {
-  activeModule: InvestigatorModuleId;
-  onSelectModule: (id: InvestigatorModuleId) => void;
+  activeModule?: InvestigatorModuleId;
+  onSelectModule?: (id: InvestigatorModuleId) => void;
+  pageTitle?: string;
   children: ReactNode;
 }
 
@@ -47,29 +48,39 @@ interface InvestigatorLayoutProps {
 export function InvestigatorLayout({
   activeModule,
   onSelectModule,
+  pageTitle,
   children
 }: InvestigatorLayoutProps) {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const activeItem =
-    INVESTIGATOR_NAV_ITEMS.find((item) => item.id === activeModule) ??
-    INVESTIGATOR_NAV_ITEMS[0];
+  const isDashboardRoute = location.pathname === "/investigator";
+  const activeItem = isDashboardRoute
+    ? INVESTIGATOR_NAV_ITEMS.find((item) => item.id === activeModule) ??
+      INVESTIGATOR_NAV_ITEMS[0]
+    : null;
+  const headerTitle = pageTitle ?? activeItem?.label ?? "Investigator Workspace";
 
   const renderNavList = () => (
     <nav aria-label="Investigator navigation" className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
       {INVESTIGATOR_NAV_ITEMS.map((item) => {
-        const isActive = item.id === activeModule;
+        const isActive = isDashboardRoute && item.id === activeModule;
         return (
           <button
             key={item.id}
             type="button"
             onClick={() => {
-              onSelectModule(item.id);
+              if (onSelectModule && isDashboardRoute) {
+                onSelectModule(item.id);
+              } else {
+                navigate(`/investigator?module=${item.id}`);
+              }
               setMobileOpen(false);
             }}
             aria-current={isActive ? "page" : undefined}
-            className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors border-l-[3px] ${
+            className={`w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors border-l-[3px] ${
               isActive
                 ? "border-horizon-600 bg-navy-50 text-navy-900 font-semibold"
                 : "border-transparent text-ink-secondary hover:bg-surface-muted hover:text-navy-900"
@@ -89,7 +100,7 @@ export function InvestigatorLayout({
           </button>
         );
       })}
-      <div className="pt-4 mt-4 border-t border-line-subtle space-y-1">
+      <div className="pt-3 mt-3 border-t border-line-subtle space-y-0.5">
         <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
           Workspaces
         </p>
@@ -99,22 +110,33 @@ export function InvestigatorLayout({
           { to: "/network", label: "Network Explorer", code: "NE" },
           { to: "/reports", label: "My Reports", code: "RP" },
           { to: "/notifications", label: "Notifications", code: "NT" }
-        ].map((link) => (
-          <Link
-            key={link.to}
-            to={link.to}
-            onClick={() => setMobileOpen(false)}
-            className="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-navy-900 transition-colors"
-          >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-navy-100 text-[10px] font-semibold text-navy-900"
+        ].map((link) => {
+          const isLinkActive = location.pathname.startsWith(link.to);
+          return (
+            <Link
+              key={link.to}
+              to={link.to}
+              onClick={() => setMobileOpen(false)}
+              className={`w-full flex items-center gap-3 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors border-l-[3px] ${
+                isLinkActive
+                  ? "border-horizon-600 bg-navy-50 text-navy-900 font-semibold"
+                  : "border-transparent text-ink-secondary hover:bg-surface-muted hover:text-navy-900"
+              }`}
             >
-              {link.code}
-            </span>
-            <span className="truncate">{link.label}</span>
-          </Link>
-        ))}
+              <span
+                aria-hidden="true"
+                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-semibold ${
+                  isLinkActive
+                    ? "bg-navy-900 text-gold-300"
+                    : "bg-navy-100 text-navy-900"
+                }`}
+              >
+                {link.code}
+              </span>
+              <span className="truncate">{link.label}</span>
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );
@@ -122,7 +144,7 @@ export function InvestigatorLayout({
   return (
     <div className="min-h-screen bg-surface-canvas text-ink-primary flex">
       {/* Desktop Sidebar B: White Sidebar with Midnight Navy Icons */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 bg-surface-card border-r border-line-subtle">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-surface-card border-r border-line-subtle">
         <div className="px-5 py-5 border-b border-line-subtle">
           <TruClaimBrand size="sm" surface="light" />
         </div>
@@ -173,20 +195,27 @@ export function InvestigatorLayout({
                 icon={<span aria-hidden="true">☰</span>}
               />
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-horizon-600">
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-horizon-600 truncate">
                   Investigator Command Centre
                 </p>
-                <h2 className="font-heading text-base sm:text-lg font-semibold text-navy-900 truncate">
-                  {activeItem?.label ?? "Command Centre"}
+                <h2 className="font-heading text-sm sm:text-lg font-semibold text-navy-900 truncate">
+                  {headerTitle}
                 </h2>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <PWAControls />
               <NotificationBell />
-              <Badge variant="gold">{user?.full_name ?? "Investigator"}</Badge>
-              <Button size="sm" variant="secondary" onClick={() => void logout()}>
+              <Badge variant="gold" className="hidden sm:inline-flex">
+                {user?.full_name ?? "Investigator"}
+              </Badge>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="whitespace-nowrap shrink-0"
+                onClick={() => void logout()}
+              >
                 Sign Out
               </Button>
             </div>
